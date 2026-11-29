@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const baseURL = process.env.BASE_URL || 'http://localhost:3000'
+const vercelBypassSecret = process.env.VERCEL_BYPASS_TOKEN
 
 export default defineConfig({
   testDir: './tests',
@@ -10,6 +11,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'retain-on-failure',
+    extraHTTPHeaders: vercelBypassSecret
+      ? { 'x-vercel-protection-bypass': vercelBypassSecret, 'x-vercel-set-bypass-cookie': 'true' }
+      : undefined,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: process.env.BASE_URL

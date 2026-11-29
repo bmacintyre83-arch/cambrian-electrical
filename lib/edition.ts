@@ -1,8 +1,8 @@
 import { TOOLS, type ToolId } from '@/lib/tools'
 
-// One full tool from each group, so a browser visitor sees the quality of the
-// calculators, references and safety content before buying the store app.
-export const FREE_TOOL_IDS: readonly ToolId[] = ['ohms', 'resistor', 'symbols', 'safety']
+// A sample of full tools from each group, so a browser visitor sees the quality
+// of the calculators, references and safety content before buying the store app.
+export const FREE_TOOL_IDS: readonly ToolId[] = ['ohms', 'resistor', 'conduit', 'symbols', 'safety']
 
 export const TOTAL_TOOLS = TOOLS.length
 

@@ -6,9 +6,10 @@ import { getAndroidPackageName } from '@/lib/store-links'
 export const dynamic = 'force-dynamic'
 
 // Public SHA-256 fingerprints from Play Console > App signing (current app signing
-// key, previous app signing key, and upload key). Valid values in
-// ANDROID_SHA256_CERT_FINGERPRINTS are added to these.
+// key, previous app signing key, upload key, and the internal test certificate).
+// Valid values in ANDROID_SHA256_CERT_FINGERPRINTS are added to these.
 const PLAY_SIGNING_FINGERPRINTS = [
+  '1A:74:63:71:9C:3A:4F:6A:F8:85:43:5E:56:3E:3E:F8:B6:ED:3B:EC:9C:F3:85:60:31:D5:AB:B4:46:F8:C4:3E',
   '1A:B1:2B:5D:3F:8B:3D:DF:00:9F:57:CF:F2:E8:83:EF:05:03:6D:F1:E6:3F:22:27:93:6C:1B:78:C5:79:99:D5',
   'FE:4D:BA:A3:7E:69:9E:EB:18:8B:CB:EC:B8:71:2D:CA:AA:D3:6B:DB:AA:1F:FC:BC:69:0C:BB:8F:D9:39:A2:89',
   'DD:86:5D:91:C3:37:EF:3A:47:6E:2D:42:2B:92:32:74:65:8D:48:FC:3B:F5:5A:F0:F0:FC:57:E1:78:0F:45:06',

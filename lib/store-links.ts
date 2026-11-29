@@ -35,12 +35,14 @@ const LAUNCHED_STORES: StoreLink['id'][] = ['google-play']
 // the project's environment variables.
 export const STORES_LIVE = process.env.STORES_LIVE?.trim().toLowerCase() === 'true'
 
+export function isStoreLive(id: StoreLink['id']) {
+  return STORES_LIVE || LAUNCHED_STORES.includes(id)
+}
+
 // A badge is a live download link when its store has launched (or STORES_LIVE is
 // on) and its listing URL is set. Otherwise it shows as "Coming soon".
 export function getStoreLinks(): StoreLink[] {
-  return listStoreLinks().map((link) =>
-    STORES_LIVE || LAUNCHED_STORES.includes(link.id) ? link : { ...link, href: undefined },
-  )
+  return listStoreLinks().map((link) => (isStoreLive(link.id) ? link : { ...link, href: undefined }))
 }
 
 function listStoreLinks(): StoreLink[] {

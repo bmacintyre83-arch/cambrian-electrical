@@ -8,6 +8,8 @@ import { TRADE_GROUPS, getTradeKit, getTradeTool, toolHref, type TradeTool } fro
 import { KitNav, KitTabBar } from './kit-nav'
 import { KitSearch, type KitSearchHandle } from './kit-search'
 import { PlannedTool } from './planned-tool'
+import { CalcTool } from './calc-tool'
+import { getTradeCalc } from '@/lib/trade-calcs'
 
 function subscribeToHash(callback: () => void) {
   window.addEventListener('hashchange', callback)
@@ -51,11 +53,12 @@ export function TradeKitShell({ slug }: { slug: string }) {
   const next = index < kit.tools.length - 1 ? kit.tools[index + 1] : null
   const group = TRADE_GROUPS.find((g) => g.id === tool.group)
   const ToolIcon = tool.icon
+  const calc = getTradeCalc(kit.slug, tool.id)
   const year = new Date().getFullYear()
 
   return (
-    <div className={`${kit.themeClass} min-h-dvh bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] text-foreground md:pb-0`}>
-      <header className="brand-bar border-b border-primary-foreground/10 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground">
+    <div className={`${kit.themeClass} min-h-dvh bg-background pb-16 text-foreground md:pb-0`}>
+      <header className="brand-bar border-b border-primary-foreground/10 bg-primary text-primary-foreground">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[4.5rem] md:gap-6 md:px-6">
           <a
             href={toolHref(kit.tools[0].id)}
@@ -137,7 +140,7 @@ export function TradeKitShell({ slug }: { slug: string }) {
             </div>
           </div>
 
-          <PlannedTool tool={tool} />
+          {calc ? <CalcTool key={`${kit.slug}:${tool.id}`} calc={calc} /> : <PlannedTool tool={tool} />}
 
           <nav aria-label="Previous and next tool" className="mt-10 grid grid-cols-2 gap-3 border-t pt-6">
             {prev ? <PagerLink tool={prev} direction="prev" /> : <span />}

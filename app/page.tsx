@@ -12,7 +12,7 @@ import { getStoreLinks } from '@/lib/store-links'
 export const metadata: Metadata = {
   title: 'STUDBUD Apps · Offline toolkits for the trades · Electrical Kit™ available now',
   description:
-    "Ohm's law solver, scientific calculator, schematic symbols, study quizzes and safety notes for electrical students. Get it on Google Play and the Microsoft Store.",
+    "Ohm's law solver, scientific calculator, schematic symbols, study quizzes and safety notes for electrical students. Get it on Google Play, coming soon to the Microsoft Store.",
   alternates: { canonical: '/' },
 }
 

@@ -87,8 +87,8 @@ export function AppShell() {
   const ToolSymbol = tool.symbol
 
   return (
-    <div className="min-h-dvh bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="brand-bar border-b border-primary-foreground/10 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground">
+    <div className="min-h-dvh bg-background pb-16 md:pb-0">
+      <header className="brand-bar border-b border-primary-foreground/10 bg-primary text-primary-foreground">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[4.5rem] md:gap-6 md:px-6">
           <a
             href={toolHref('ohms')}

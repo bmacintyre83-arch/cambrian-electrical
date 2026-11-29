@@ -1,0 +1,10 @@
+{
+  "title": "Electrical Kit™",
+  "subtitle": "Quick tools",
+  "tools": [
+    { "id": "ohms", "label": "Ohm's Law", "blurb": "Solve V, I, R and P" },
+    { "id": "residential", "label": "Residential Wiring", "blurb": "Service load, box fill, voltage drop" },
+    { "id": "formulas", "label": "Formula Sheet", "blurb": "Searchable reference" },
+    { "id": "questions", "label": "Study Questions", "blurb": "Practice quiz for each course" }
+  ]
+}

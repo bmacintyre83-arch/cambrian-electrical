@@ -1,0 +1,132 @@
+import type { ReactNode, SVGProps } from 'react'
+
+type SymbolProps = SVGProps<SVGSVGElement>
+export type PlumbingSymbol = (props: SymbolProps) => ReactNode
+
+function Svg({ children, ...props }: SymbolProps & { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {children}
+    </svg>
+  )
+}
+
+export function FlowSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2 8h20M2 16h20" />
+      <path d="M6 12h10m-3-2.5L16 12l-3 2.5" />
+    </Svg>
+  )
+}
+
+export function SlopeSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2 6l20 7M2 10l20 7" />
+      <path d="M4 20h16M20 20v-3" />
+    </Svg>
+  )
+}
+
+export function OffsetSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2 17h6l8-10h6" />
+      <path d="M2 21h7l8-10h5" strokeDasharray="2 2" />
+    </Svg>
+  )
+}
+
+export function GaugeSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="11" r="7.5" />
+      <path d="M12 11l3.5-3.5M8 14.5h8" />
+      <path d="M12 18.5V22M9 22h6" />
+    </Svg>
+  )
+}
+
+export function FixtureSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 10h18l-1.5 5.5a3 3 0 0 1-2.9 2.2H7.4a3 3 0 0 1-2.9-2.2Z" />
+      <path d="M9 10V6a2 2 0 0 1 4 0M12 17.7V22" />
+    </Svg>
+  )
+}
+
+export function HeaterSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <rect x="6" y="2.5" width="12" height="17" rx="3" />
+      <path d="M12 9.5c1.5 1.4 2 2.5 2 3.5a2 2 0 0 1-4 0c0-1 .5-2.1 2-3.5ZM8 22h8" />
+    </Svg>
+  )
+}
+
+export function PipeSectionSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="6" />
+      <path d="M12 3v3M12 18v3" />
+    </Svg>
+  )
+}
+
+export function WyeSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M8 2v20M14 2v20" />
+      <path d="M14 13l6-6M14 17l8-8" />
+    </Svg>
+  )
+}
+
+export function CodeBookSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5Z" />
+      <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20M9 7h7M9 11h5" />
+    </Svg>
+  )
+}
+
+export function QuizSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.1" />
+    </Svg>
+  )
+}
+
+export function LadderSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 21h5v-5h5v-5h5V6h3" />
+      <path d="M17 3h4v4" />
+    </Svg>
+  )
+}
+
+export function HardHatSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4 16a8 8 0 0 1 16 0" />
+      <path d="M10 8.5V6h4v2.5M2 16h20v3H2Z" />
+    </Svg>
+  )
+}

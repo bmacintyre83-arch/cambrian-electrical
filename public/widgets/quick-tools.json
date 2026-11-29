@@ -1,0 +1,55 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "${title}",
+      "weight": "Bolder",
+      "size": "Medium",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "${subtitle}",
+      "isSubtle": true,
+      "spacing": "None",
+      "wrap": true
+    },
+    {
+      "type": "Container",
+      "$data": "${tools}",
+      "spacing": "Medium",
+      "separator": true,
+      "selectAction": {
+        "type": "Action.Execute",
+        "verb": "open-${id}",
+        "tooltip": "Open ${label}"
+      },
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "${label}",
+          "weight": "Bolder",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "${blurb}",
+          "isSubtle": true,
+          "size": "Small",
+          "spacing": "None",
+          "wrap": true
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "title": "Open Electrical Kit",
+      "verb": "open-app"
+    }
+  ]
+}

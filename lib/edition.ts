@@ -24,6 +24,11 @@ export const TOOL_HIGHLIGHTS: Record<ToolId, string[]> = {
   ],
   ac: ['Reactance and impedance', 'RC and RL time constants', 'Three-phase power and power factor'],
   residential: ['Service load calculations', 'Box fill', 'Voltage drop'],
+  conduit: [
+    'Offsets, saddles, kicks and 90° stub-ups with visual guides',
+    'Shrink, take-up, gain and minimum bend radius',
+    'Conduit fill and jam ratio',
+  ],
   cec: ['Guide to Canadian Electrical Code sections', 'Key CEC tables explained'],
   nec: ['Guide to NEC (NFPA 70) articles', 'Key NEC tables explained'],
   formulas: ['Searchable sheet of every formula in the kit'],

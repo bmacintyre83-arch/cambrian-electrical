@@ -256,6 +256,15 @@ export function ReceptacleSymbol(props: SymbolProps) {
   )
 }
 
+export function ConduitSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2 20.5h7a9.5 9.5 0 0 0 9.5-9.5V2" />
+      <path d="M2 15.5h7a4.5 4.5 0 0 0 4.5-4.5V2" />
+    </Svg>
+  )
+}
+
 export function JunctionSymbol(props: SymbolProps) {
   return (
     <Svg {...props}>

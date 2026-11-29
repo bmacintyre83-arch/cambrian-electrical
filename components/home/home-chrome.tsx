@@ -10,7 +10,7 @@ const LEGAL_LINKS = [
 
 export function HomeHeader() {
   return (
-    <header className="border-b border-hero-foreground/10 bg-hero pt-[env(safe-area-inset-top)] text-hero-foreground">
+    <header className="border-b border-hero-foreground/10 bg-hero text-hero-foreground">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 md:px-8">
         <Link
           href="/"
@@ -53,7 +53,7 @@ export function HomeHeader() {
 
 export function HomeFooter() {
   return (
-    <footer className="border-t border-border pb-[env(safe-area-inset-bottom)]">
+    <footer className="border-t border-border">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
         <p>{`© ${new Date().getFullYear()} ${APP_INFO.developer}. All rights reserved.`}</p>
         <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">

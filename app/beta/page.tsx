@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { LegalPage, type LegalSection } from '@/components/legal-page'
 import { APP_INFO } from '@/lib/app-info'
-import { getAndroidPackageName, getMicrosoftStoreUrl } from '@/lib/store-links'
+import { getAndroidPackageName, getMicrosoftStoreUrl, isStoreLive } from '@/lib/store-links'
 
 export const metadata: Metadata = {
   title: `Join the beta · ${APP_INFO.name}`,
@@ -33,7 +33,7 @@ function getBetaChannels(): BetaChannel[] {
       id: 'windows',
       store: 'Microsoft Store',
       devices: 'Windows 11 and Windows 10 PCs',
-      href: getMicrosoftStoreUrl(),
+      href: isStoreLive('microsoft-store') ? getMicrosoftStoreUrl() : undefined,
       action: 'Get the Windows build',
     },
   ]
@@ -54,8 +54,8 @@ const sections: LegalSection[] = [
   {
     title: 'How to install on Windows',
     points: [
-      'Your Microsoft account email must be in the test flight group.',
-      'Sign into the Microsoft Store with that account, then open the Windows link above and install.',
+      'The Windows build is coming soon to the Microsoft Store.',
+      'Until then, open www.studbudapps.com in Microsoft Edge and choose “Install app” from the address bar.',
     ],
   },
   {
@@ -101,7 +101,9 @@ export default function BetaPage() {
                   {channel.action}
                 </a>
               ) : (
-                <span className="text-sm text-muted-foreground">Not available yet</span>
+                <span className="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-dashed px-4 py-2 text-sm font-medium text-muted-foreground">
+                  Coming soon
+                </span>
               )}
             </li>
           ))}

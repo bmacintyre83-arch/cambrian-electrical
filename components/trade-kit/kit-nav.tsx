@@ -106,7 +106,7 @@ export function KitTabBar({ kit, active, onSearch }: NavProps & { onSearch: () =
     <>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 backdrop-blur md:hidden"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {TRADE_GROUPS.map((g) => {
@@ -153,7 +153,7 @@ export function KitTabBar({ kit, active, onSearch }: NavProps & { onSearch: () =
         }}
         className="mx-0 mt-auto mb-0 max-h-[80dvh] w-full max-w-none rounded-t-2xl border-t bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-primary/50 backdrop:backdrop-blur-sm md:hidden"
       >
-        <div className="flex max-h-[80dvh] flex-col pb-[env(safe-area-inset-bottom)]">
+        <div className="flex max-h-[80dvh] flex-col">
           <div className="flex justify-center pt-2" aria-hidden="true">
             <span className="h-1 w-10 rounded-full bg-border" />
           </div>

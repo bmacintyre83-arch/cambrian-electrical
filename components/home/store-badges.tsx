@@ -1,0 +1,50 @@
+import Image from 'next/image'
+import type { StoreLink } from '@/lib/store-links'
+import { cn } from '@/lib/utils'
+
+function Badge({ link }: { link: StoreLink }) {
+  // The Google Play artwork ships with built-in clear space, so it is drawn larger
+  // and pulled in to sit at the same visual height as the Apple and Microsoft badges.
+  const isPlay = link.id === 'google-play'
+  return (
+    <Image
+      src={link.badge.src}
+      alt={link.href ? link.badge.alt : ''}
+      width={link.badge.width}
+      height={link.badge.height}
+      unoptimized
+      className={cn('w-auto', isPlay ? '-mx-3 -my-3 h-[72px]' : 'h-12')}
+    />
+  )
+}
+
+export function StoreBadges({ links, className }: { links: StoreLink[]; className?: string }) {
+  return (
+    <ul className={cn('flex flex-wrap items-start gap-x-4 gap-y-5', className)}>
+      {links.map((link) => (
+        <li key={link.id} className="flex flex-col items-start gap-2">
+          {link.href ? (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg outline-offset-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <Badge link={link} />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ) : (
+            <div className="flex flex-col items-start gap-2" aria-label={`${link.store}: coming soon`} role="group">
+              <div className="opacity-40 grayscale" aria-hidden="true">
+                <Badge link={link} />
+              </div>
+            </div>
+          )}
+          <span className="text-xs text-muted-foreground">
+            {link.href ? link.devices : `Coming soon · ${link.devices}`}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}

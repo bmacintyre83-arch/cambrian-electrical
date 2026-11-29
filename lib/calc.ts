@@ -1,0 +1,183 @@
+export type AngleMode = 'deg' | 'rad'
+
+type Token =
+  | { type: 'num'; value: number }
+  | { type: 'ident'; value: string }
+  | { type: 'op'; value: '+' | '-' | '*' | '/' | '^' | '!' }
+  | { type: 'lparen' }
+  | { type: 'rparen' }
+
+export class CalcError extends Error {}
+
+const SYMBOL_MAP: Record<string, string> = {
+  '×': '*',
+  '·': '*',
+  '÷': '/',
+  '−': '-',
+  '–': '-',
+  '√': 'sqrt',
+  'π': 'pi',
+}
+
+function tokenize(input: string): Token[] {
+  const src = input.replace(/[×·÷−–√π]/g, (c) => {
+    const mapped = SYMBOL_MAP[c]
+    return /[a-z]/.test(mapped) ? ` ${mapped} ` : mapped
+  })
+  const tokens: Token[] = []
+  let i = 0
+  while (i < src.length) {
+    const ch = src[i]
+    if (/\s/.test(ch)) {
+      i++
+      continue
+    }
+    const num = src.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[-+]?\d+)?/)
+    if (num) {
+      tokens.push({ type: 'num', value: Number(num[0]) })
+      i += num[0].length
+      continue
+    }
+    const ident = src.slice(i).match(/^[A-Za-z]+/)
+    if (ident) {
+      tokens.push({ type: 'ident', value: ident[0].toLowerCase() })
+      i += ident[0].length
+      continue
+    }
+    if ('+-*/^!'.includes(ch)) {
+      tokens.push({ type: 'op', value: ch as '+' })
+      i++
+      continue
+    }
+    if (ch === '(') tokens.push({ type: 'lparen' })
+    else if (ch === ')') tokens.push({ type: 'rparen' })
+    else throw new CalcError(`Unexpected "${ch}"`)
+    i++
+  }
+  return tokens
+}
+
+function factorial(n: number) {
+  if (!Number.isInteger(n) || n < 0) throw new CalcError('! needs a whole number ≥ 0')
+  if (n > 170) return Infinity
+  let r = 1
+  for (let k = 2; k <= n; k++) r *= k
+  return r
+}
+
+export function evaluate(input: string, mode: AngleMode, ans = 0): number {
+  const tokens = tokenize(input)
+  if (tokens.length === 0) throw new CalcError('Empty expression')
+  let pos = 0
+  const toRad = (x: number) => (mode === 'deg' ? (x * Math.PI) / 180 : x)
+  const fromRad = (x: number) => (mode === 'deg' ? (x * 180) / Math.PI : x)
+
+  const FUNCTIONS: Record<string, (x: number) => number> = {
+    sin: (x) => Math.sin(toRad(x)),
+    cos: (x) => Math.cos(toRad(x)),
+    tan: (x) => {
+      if (mode === 'deg' && Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) throw new CalcError('tan is undefined here')
+      return Math.tan(toRad(x))
+    },
+    asin: (x) => fromRad(Math.asin(x)),
+    acos: (x) => fromRad(Math.acos(x)),
+    atan: (x) => fromRad(Math.atan(x)),
+    ln: Math.log,
+    log: Math.log10,
+    sqrt: Math.sqrt,
+    cbrt: Math.cbrt,
+    abs: Math.abs,
+    exp: Math.exp,
+  }
+  const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E, ans }
+
+  const peek = () => tokens[pos]
+  const isOp = (v: string) => {
+    const t = peek()
+    return t?.type === 'op' && t.value === v
+  }
+
+  function expression(): number {
+    let value = term()
+    while (isOp('+') || isOp('-')) {
+      const op = (tokens[pos++] as { value: string }).value
+      const rhs = term()
+      value = op === '+' ? value + rhs : value - rhs
+    }
+    return value
+  }
+
+  function term(): number {
+    let value = unary()
+    for (;;) {
+      if (isOp('*') || isOp('/')) {
+        const op = (tokens[pos++] as { value: string }).value
+        const rhs = unary()
+        if (op === '/' && rhs === 0) throw new CalcError('Cannot divide by zero')
+        value = op === '*' ? value * rhs : value / rhs
+        continue
+      }
+      const t = peek()
+      if (t && (t.type === 'num' || t.type === 'ident' || t.type === 'lparen')) {
+        value *= unary()
+        continue
+      }
+      return value
+    }
+  }
+
+  function unary(): number {
+    if (isOp('-')) {
+      pos++
+      return -unary()
+    }
+    if (isOp('+')) {
+      pos++
+      return unary()
+    }
+    return power()
+  }
+
+  function power(): number {
+    const base = postfix()
+    if (isOp('^')) {
+      pos++
+      return base ** unary()
+    }
+    return base
+  }
+
+  function postfix(): number {
+    let value = primary()
+    while (isOp('!')) {
+      pos++
+      value = factorial(value)
+    }
+    return value
+  }
+
+  function primary(): number {
+    const t = tokens[pos++]
+    if (!t) throw new CalcError('Expression is incomplete')
+    if (t.type === 'num') return t.value
+    if (t.type === 'lparen') {
+      const value = expression()
+      if (peek()?.type === 'rparen') pos++
+      return value
+    }
+    if (t.type === 'ident') {
+      if (t.value in FUNCTIONS) {
+        const arg = peek()?.type === 'lparen' ? primary() : power()
+        return FUNCTIONS[t.value](arg)
+      }
+      if (t.value in CONSTANTS) return CONSTANTS[t.value]
+      throw new CalcError(`Unknown name "${t.value}"`)
+    }
+    throw new CalcError('Unexpected symbol')
+  }
+
+  const result = expression()
+  if (pos < tokens.length) throw new CalcError('Check the expression syntax')
+  if (Number.isNaN(result)) throw new CalcError('Result is undefined')
+  return Math.abs(result) < 1e-15 ? 0 : result
+}

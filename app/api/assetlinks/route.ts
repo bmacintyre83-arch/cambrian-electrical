@@ -1,0 +1,45 @@
+// Served at /.well-known/assetlinks.json (see next.config.mjs rewrites).
+// Google Play's Trusted Web Activity checks this file to prove the Android app and
+// this website belong to the same owner, which hides the browser address bar.
+import { getAndroidPackageName } from '@/lib/store-links'
+
+export const dynamic = 'force-dynamic'
+
+// Public SHA-256 fingerprints from Play Console > App signing (current app signing
+// key, previous app signing key, and upload key). Valid values in
+// ANDROID_SHA256_CERT_FINGERPRINTS are added to these.
+const PLAY_SIGNING_FINGERPRINTS = [
+  '1A:B1:2B:5D:3F:8B:3D:DF:00:9F:57:CF:F2:E8:83:EF:05:03:6D:F1:E6:3F:22:27:93:6C:1B:78:C5:79:99:D5',
+  'FE:4D:BA:A3:7E:69:9E:EB:18:8B:CB:EC:B8:71:2D:CA:AA:D3:6B:DB:AA:1F:FC:BC:69:0C:BB:8F:D9:39:A2:89',
+  '4A:18:83:A7:20:7C:6E:C7:9A:55:A9:53:64:23:B3:C4:A1:7E:A6:AB:35:FE:75:5F:0D:6D:E4:96:F3:88:79:ED',
+]
+
+const FINGERPRINT_PATTERN = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/
+
+export function GET() {
+  const packageName = getAndroidPackageName()
+  const fromEnv = (process.env.ANDROID_SHA256_CERT_FINGERPRINTS ?? '')
+    .split(',')
+    .map((value) => value.trim().toUpperCase())
+  const fingerprints = [...new Set([...PLAY_SIGNING_FINGERPRINTS, ...fromEnv])].filter((value) =>
+    FINGERPRINT_PATTERN.test(value),
+  )
+
+  const statements =
+    packageName && fingerprints.length > 0
+      ? [
+          {
+            relation: ['delegate_permission/common.handle_all_urls'],
+            target: {
+              namespace: 'android_app',
+              package_name: packageName,
+              sha256_cert_fingerprints: fingerprints,
+            },
+          },
+        ]
+      : []
+
+  return Response.json(statements, {
+    headers: { 'Cache-Control': 'public, max-age=3600' },
+  })
+}

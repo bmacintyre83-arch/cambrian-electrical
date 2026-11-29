@@ -10,6 +10,7 @@ import { ElectricalMath } from './electrical-math'
 import { StudyQuestions } from './study-questions'
 import { TextbookGuide } from './textbook-guide'
 import { ResidentialWiring } from './residential-wiring'
+import { ConduitBending } from './conduit-bending'
 import { CecReference } from './cec-reference'
 import { NecReference } from './nec-reference'
 import { OhmsLaw } from './ohms-law'
@@ -33,6 +34,7 @@ const COMPONENTS: Record<Exclude<ToolId, 'textbook'>, () => React.ReactNode> = {
   networks: SeriesParallel,
   ac: AcCircuits,
   residential: ResidentialWiring,
+  conduit: ConduitBending,
   cec: CecReference,
   nec: NecReference,
   formulas: FormulaSheet,

@@ -1,0 +1,39 @@
+name: Run end-to-end tests with Endform
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  id-token: write # required for authentication with Endform
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Node
+        uses: actions/setup-node@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: true
+
+      - name: Wait for Vercel deployment
+        uses: endformdev/actions/run-with-vercel-deployment@main
+        with:
+          project-name: studbud
+          set-url-env-var: BASE_URL
+          set-vercel-bypass-env-var: VERCEL_BYPASS_TOKEN
+
+      - name: Run end-to-end tests with Endform
+        working-directory: .
+        env:
+          BETA_USERNAME: ${{ secrets.BETA_USERNAME }}
+          BETA_PASSWORD: ${{ secrets.BETA_PASSWORD }}
+        run: npx endform@latest test --organization-id gwo1dCrx

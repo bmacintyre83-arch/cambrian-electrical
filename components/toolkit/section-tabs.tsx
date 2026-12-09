@@ -26,8 +26,6 @@ function findSections(container: HTMLElement, prefix: string): SectionLink[] {
   const targets = container.querySelectorAll<HTMLElement>('section > header > h3, [data-section-title]')
   const links: SectionLink[] = []
   targets.forEach((target) => {
-    // Clipped browser-preview content must not be reachable through section links.
-    if (target.closest('[data-tool-preview]')) return
     const explicitTitle = target.dataset.sectionTitle
     if (explicitTitle) {
       if (target.getClientRects().length === 0) return

@@ -6,6 +6,8 @@ import { PLUMBING_GROUPS, PLUMBING_TOOLS, getPlumbingTool, type PlumbingTool, ty
 import { PlumbingNav, PlumbingTabBar, plumbingHref } from './plumbing-nav'
 import { PlumbingSearch, type PlumbingSearchHandle } from './plumbing-search'
 import { PlumbingSettings } from './plumbing-settings'
+import { LIABILITY_NOTICE } from '@/lib/legal'
+import { UsageAgreement } from '@/components/usage-agreement'
 import { FlowVelocity } from './tools/flow-velocity'
 import { DrainSlope } from './tools/drain-slope'
 import { Offsets } from './tools/offsets'
@@ -174,6 +176,7 @@ export function PlumbingShell() {
               'A study and job-site companion for plumbing students, apprentices and licensed plumbers. Always confirm sizing and installation details against the plumbing code adopted where you work and the authority having jurisdiction.'
             }
           </p>
+          <p>{LIABILITY_NOTICE}</p>
           <p className="font-medium text-foreground">{`© ${year} STUDBUD Apps. All rights reserved.`}</p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
             <a href="/privacy" className="font-medium text-primary underline underline-offset-4">
@@ -194,6 +197,7 @@ export function PlumbingShell() {
         </div>
       </footer>
 
+      <UsageAgreement />
       <PlumbingSearch ref={searchRef} active={tool.id} onSelect={navigate} />
       <PlumbingTabBar active={tool.id} onSearch={() => searchRef.current?.open()} />
     </div>

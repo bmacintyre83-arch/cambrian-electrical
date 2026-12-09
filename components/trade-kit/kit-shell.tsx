@@ -8,6 +8,8 @@ import { TRADE_GROUPS, getTradeKit, getTradeTool, toolHref, type TradeTool } fro
 import { KitNav, KitTabBar } from './kit-nav'
 import { KitSearch, type KitSearchHandle } from './kit-search'
 import { PlannedTool } from './planned-tool'
+import { LIABILITY_NOTICE } from '@/lib/legal'
+import { UsageAgreement } from '@/components/usage-agreement'
 
 function subscribeToHash(callback: () => void) {
   window.addEventListener('hashchange', callback)
@@ -159,6 +161,7 @@ export function TradeKitShell({ slug }: { slug: string }) {
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs leading-relaxed text-muted-foreground md:px-6">
           <p>{`A study and job-site companion for ${kit.audience}. ${kit.disclaimer}`}</p>
+          <p>{LIABILITY_NOTICE}</p>
           <p className="font-medium text-foreground">{`© ${year} STUDBUD Apps. All rights reserved.`}</p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-4 gap-y-2">
             <a href="/privacy" className="font-medium text-primary underline underline-offset-4">
@@ -177,6 +180,7 @@ export function TradeKitShell({ slug }: { slug: string }) {
         </div>
       </footer>
 
+      <UsageAgreement />
       <KitSearch ref={searchRef} kit={kit} active={tool.id} onSelect={navigate} />
       <KitTabBar kit={kit} active={tool.id} onSearch={() => searchRef.current?.open()} />
     </div>

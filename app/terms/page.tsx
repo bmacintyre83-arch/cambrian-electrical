@@ -42,10 +42,48 @@ const sections: LegalSection[] = [
     ],
   },
   {
+    title: 'Assumption of risk',
+    points: [
+      'Electrical, plumbing, construction, automotive and other trade work involves serious risks, including electric shock, arc flash, burns, falls, fire, explosion, flooding, exposure to hazardous substances, property damage, serious personal injury and death.',
+      'You alone decide whether and how to use any information in the app. You are responsible for following the code adopted in your area, permit and inspection requirements, manufacturer instructions and safe work practices, and for using qualified, licensed people where the law requires them.',
+      <strong key="risk" className="font-semibold text-foreground">
+        YOU EXPRESSLY ACKNOWLEDGE AND VOLUNTARILY ASSUME ALL RISKS, KNOWN AND UNKNOWN, ARISING FROM YOUR USE OF, OR RELIANCE ON, THE APP.
+      </strong>,
+    ],
+  },
+  {
+    title: 'Release and waiver of liability',
+    points: [
+      <strong key="release" className="font-semibold text-foreground">
+        {`TO THE FULLEST EXTENT PERMITTED BY LAW, YOU RELEASE, WAIVE AND DISCHARGE ${APP_INFO.developer.toUpperCase()}, ITS OWNERS, EMPLOYEES, CONTRACTORS AND CONTRIBUTORS FROM ANY AND ALL CLAIMS, DEMANDS AND CAUSES OF ACTION FOR PERSONAL INJURY, ILLNESS, DEATH, PROPERTY DAMAGE OR OTHER LOSS ARISING FROM YOUR USE OF THE APP, INCLUDING CLAIMS CAUSED BY THEIR NEGLIGENCE, BREACH OF CONTRACT, OR ERRORS OR OMISSIONS IN THE CONTENT.`}
+      </strong>,
+      'This release binds you and, to the extent the law allows, your heirs, executors, administrators, personal representatives and anyone claiming on your behalf.',
+    ],
+  },
+  {
     title: 'Limitation of liability',
     points: [
-      `To the fullest extent the law allows, ${APP_INFO.developer} is not liable for any injury, damage, loss, or failed exam or inspection arising from use of the app.`,
-      'Our total liability for any claim is limited to the amount you paid for the app.',
+      `To the fullest extent the law allows, ${APP_INFO.developer} is not liable for any personal injury, death, property damage, fire, loss of income or business, data loss, code violation, failed exam or inspection, or any indirect, incidental, special, consequential or punitive damages arising from use of, or inability to use, the app, even if we were told such damages were possible.`,
+      'Our total liability for any claim, of any kind, is limited to the amount you paid for the app.',
+    ],
+  },
+  {
+    title: 'Indemnity',
+    points: [
+      `You agree to indemnify and hold harmless ${APP_INFO.developer}, its owners and contributors from any claim, loss or expense, including reasonable legal fees, brought by a third party and arising from work you perform, your use of the app, or your breach of these terms.`,
+    ],
+  },
+  {
+    title: 'Your statutory rights',
+    points: [
+      'Some jurisdictions, including under consumer protection laws such as the Ontario Consumer Protection Act, 2002, do not allow certain warranties or liabilities to be excluded or limited. Where that is the case, those exclusions and limits apply only to the extent the law permits, and nothing in these terms removes rights you have that cannot be waived.',
+    ],
+  },
+  {
+    title: 'Acceptance',
+    points: [
+      'The app asks you to accept these terms before first use, and again when they change materially. By checking the box and selecting “I agree”, or by continuing to use the app, you confirm that you have read and understood these terms, including the assumption of risk and release, and agree to be bound by them.',
+      'If you do not agree, do not use the app.',
     ],
   },
   {

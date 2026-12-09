@@ -26,6 +26,8 @@ import { ToolSearch, type ToolSearchHandle } from './tool-search'
 import { MobileSectionBar, useSectionNav } from './section-tabs'
 import { LockedTool, useEdition } from './trial-guard'
 import { TOOL_GROUPS, TOOLS, getTool, type ToolId } from '@/lib/tools'
+import { LIABILITY_NOTICE } from '@/lib/legal'
+import { UsageAgreement } from '@/components/usage-agreement'
 
 const COMPONENTS: Record<Exclude<ToolId, 'textbook'>, () => React.ReactNode> = {
   ohms: OhmsLaw,
@@ -191,6 +193,7 @@ export function AppShell() {
           <p>
             {'A study companion for EET students. Always verify results against your course notes and lab instructions.'}
           </p>
+          <p>{LIABILITY_NOTICE}</p>
   <p className="font-medium text-foreground">
   {`© ${new Date().getFullYear()} STUDBUD Apps. All rights reserved.`}
   </p>
@@ -213,6 +216,7 @@ export function AppShell() {
         </div>
       </footer>
 
+      <UsageAgreement />
       <ToolSearch ref={searchRef} active={tool.id} onSelect={navigate} />
       <MobileTabBar active={tool.id} onSearch={() => searchRef.current?.open()} />
     </div>

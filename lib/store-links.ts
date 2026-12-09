@@ -29,7 +29,7 @@ export function getAndroidPackageName(): string | undefined {
 }
 
 // Stores that have launched are always shown as live download links.
-const LAUNCHED_STORES: StoreLink['id'][] = ['google-play']
+const LAUNCHED_STORES: StoreLink['id'][] = ['google-play', 'microsoft-store']
 
 // Stores that have not launched stay "Coming soon" until STORES_LIVE=true is set in
 // the project's environment variables.

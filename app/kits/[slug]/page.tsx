@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { kitUrl } from '@/lib/kits'
+import { inDevelopmentKitsVisible } from '@/lib/kit-access'
 import { TRADE_KITS, getTradeKit } from '@/lib/trade-kits'
 import { TradeKitShell } from '@/components/trade-kit/kit-shell'
 
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function KitPage({ params }: Props) {
   const { slug } = await params
+  if (!inDevelopmentKitsVisible) notFound()
   if (slug === 'plumbing') redirect('/plumbing')
   if (!getTradeKit(slug)) notFound()
   return <TradeKitShell slug={slug} />

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { inDevelopmentKitsVisible } from '@/lib/kit-access'
 import { PlumbingShell } from '@/components/plumbing/plumbing-shell'
 
 export const metadata: Metadata = {
@@ -9,5 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default function PlumbingPage() {
+  if (!inDevelopmentKitsVisible) notFound()
   return <PlumbingShell />
 }

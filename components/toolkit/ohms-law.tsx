@@ -73,8 +73,10 @@ export function OhmsLaw() {
   const parsed = Object.fromEntries(
     FIELDS.map(({ key }) => [key, values[key] ? parseEng(values[key]) : null]),
   ) as Record<Key, number | null>
+  const invalid = FIELDS.filter(({ key }) => values[key].trim() !== '' && !(parsed[key] !== null && parsed[key]! > 0))
+  for (const { key } of invalid) parsed[key] = null
   const filled = FIELDS.filter(({ key }) => parsed[key] !== null).map(({ key }) => key)
-  const result = filled.length === 2 ? solve(parsed) : null
+  const result = invalid.length === 0 && filled.length === 2 ? solve(parsed) : null
 
   return (
     <div className="flex flex-col gap-6">
@@ -100,9 +102,17 @@ export function OhmsLaw() {
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {filled.length < 2 && `Enter ${2 - filled.length} more value${filled.length === 1 ? '' : 's'}.`}
-            {filled.length === 2 && 'Solved.'}
-            {filled.length > 2 && 'Too many values. Clear one so exactly two remain.'}
+            {invalid.length > 0 ? (
+              <span className="text-destructive">
+                {invalid.map((f) => f.label).join(' and ')} must be a number greater than zero, e.g. 12, 250m or 4.7k.
+              </span>
+            ) : (
+              <>
+                {filled.length < 2 && `Enter ${2 - filled.length} more value${filled.length === 1 ? '' : 's'}.`}
+                {filled.length === 2 && 'Solved.'}
+                {filled.length > 2 && 'Too many values. Clear one so exactly two remain.'}
+              </>
+            )}
           </p>
           <Button variant="outline" size="sm" onClick={() => setValues({ V: '', I: '', R: '', P: '' })}>
             <RotateCcw aria-hidden="true" />

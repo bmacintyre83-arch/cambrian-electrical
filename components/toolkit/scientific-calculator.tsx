@@ -124,16 +124,20 @@ export function ScientificCalculator() {
       return
     }
     if (key.action === 'del') {
+      setResult(null)
       setExpr((e) => e.slice(0, -1))
       return
     }
     if (key.action === 'reciprocal') {
-      setExpr((e) => (e.trim() ? `1÷(${e})` : '1÷('))
+      setExpr((e) => (result !== null ? '1÷(Ans)' : e.trim() ? `1÷(${e})` : '1÷('))
+      setResult(null)
       return
     }
     if (result !== null) {
       setResult(null)
-      setExpr(key.kind === 'op' ? `Ans${key.insert}` : key.kind === 'num' ? (key.insert ?? '') : expr + key.insert)
+      const insert = key.insert ?? ''
+      const appliesToAnswer = key.kind === 'op' || insert.startsWith('^') || insert === '!'
+      setExpr(appliesToAnswer ? `Ans${insert}` : insert)
     } else {
       setExpr((e) => e + key.insert)
     }

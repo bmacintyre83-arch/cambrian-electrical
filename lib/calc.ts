@@ -34,6 +34,7 @@ function tokenize(input: string): Token[] {
     }
     const num = src.slice(i).match(/^(\d+\.?\d*|\.\d+)(E[-+]?\d+)?/)
     if (num) {
+      if (src[i + num[0].length] === '.') throw new CalcError('A number can only have one decimal point')
       tokens.push({ type: 'num', value: Number(num[0]) })
       i += num[0].length
       continue
@@ -72,12 +73,15 @@ export function evaluate(input: string, mode: AngleMode, ans = 0): number {
   const toRad = (x: number) => (mode === 'deg' ? (x * Math.PI) / 180 : x)
   const fromRad = (x: number) => (mode === 'deg' ? (x * 180) / Math.PI : x)
 
+  // Floating-point trig leaves residue like sin(180°) = 1.2e-16; snap that to an exact 0.
+  const snap = (x: number) => (Math.abs(x) < 1e-15 ? 0 : x)
+
   const FUNCTIONS: Record<string, (x: number) => number> = {
-    sin: (x) => Math.sin(toRad(x)),
-    cos: (x) => Math.cos(toRad(x)),
+    sin: (x) => snap(Math.sin(toRad(x))),
+    cos: (x) => snap(Math.cos(toRad(x))),
     tan: (x) => {
       if (mode === 'deg' && Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) throw new CalcError('tan is undefined here')
-      return Math.tan(toRad(x))
+      return snap(Math.tan(toRad(x)))
     },
     asin: (x) => fromRad(Math.asin(x)),
     acos: (x) => fromRad(Math.acos(x)),
@@ -179,5 +183,5 @@ export function evaluate(input: string, mode: AngleMode, ans = 0): number {
   const result = expression()
   if (pos < tokens.length) throw new CalcError('Check the expression syntax')
   if (Number.isNaN(result)) throw new CalcError('Result is undefined')
-  return Math.abs(result) < 1e-15 ? 0 : result
+  return Object.is(result, -0) ? 0 : result
 }

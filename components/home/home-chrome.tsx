@@ -34,7 +34,7 @@ export function HomeHeader() {
         <nav aria-label="Main" className="flex items-center gap-1 md:gap-2">
           <Link
             href="/support"
-            className="rounded-md px-2 py-2 text-sm font-medium text-hero-muted md:px-3 transition-colors hover:text-hero-foreground focus-visible:outline-2 focus-visible:outline-accent"
+            className="hidden rounded-md px-2 py-2 text-sm font-medium text-hero-muted sm:inline-flex md:px-3 transition-colors hover:text-hero-foreground focus-visible:outline-2 focus-visible:outline-accent"
           >
             Support
           </Link>

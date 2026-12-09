@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { Check, Lock } from 'lucide-react'
 import { TOOL_HIGHLIGHTS, TOTAL_TOOLS } from '@/lib/edition'
@@ -230,8 +230,38 @@ function AlreadyBoughtHelp({ platform }: { platform: DevicePlatform }) {
 const UNLOCK_ID = 'unlock'
 
 // Shows the top of the real tool, faded out and non-interactive, followed by the unlock card.
+const PREVIEW_MAX_PX = { mobile: 512, desktop: 640 }
+// Short tools would fit entirely under the cap, so never show more than this share of a tool.
+const PREVIEW_MAX_SHARE = 0.65
+
+function usePreviewHeight() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number>()
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const desktop = matchMedia('(min-width: 768px)')
+    const measure = () => {
+      const cap = desktop.matches ? PREVIEW_MAX_PX.desktop : PREVIEW_MAX_PX.mobile
+      setHeight(Math.round(Math.min(cap, el.scrollHeight * PREVIEW_MAX_SHARE)))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    desktop.addEventListener('change', measure)
+    return () => {
+      observer.disconnect()
+      desktop.removeEventListener('change', measure)
+    }
+  }, [])
+
+  return { ref, height }
+}
+
 export function ToolPreview({ id, children }: { id: ToolId; children: ReactNode }) {
   const tool = getTool(id)
+  const { ref, height } = usePreviewHeight()
   return (
     <div className="flex flex-col gap-6">
       <div className="relative">
@@ -240,9 +270,11 @@ export function ToolPreview({ id, children }: { id: ToolId; children: ReactNode 
           inert
           aria-hidden="true"
           data-tool-preview
+          ref={ref}
+          style={height ? { maxHeight: height } : undefined}
           className="pointer-events-none max-h-80 select-none overflow-clip md:max-h-96"
         >
-          {children}
+          <div>{children}</div>
         </div>
         <div
           aria-hidden="true"

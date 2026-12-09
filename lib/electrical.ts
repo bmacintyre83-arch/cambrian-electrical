@@ -35,7 +35,7 @@ export function formatEng(value: number | null, unit: string, digits = 4): strin
 export function parseEng(input: string): number | null {
   const match = input
     .trim()
-    .match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*([TGMkKmuµnp])?/)
+    .match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)\s*([TGMkKmuµnp])?\s*(?:V|A|W|Ω|ohms?|F|H|Hz|VA|VAR|s)?$/)
   if (!match) return null
   const base = Number.parseFloat(match[1])
   if (!Number.isFinite(base)) return null

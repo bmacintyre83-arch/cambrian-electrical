@@ -1,4 +1,4 @@
-const CACHE = 'elec-kit-v6'
+const CACHE = 'elec-kit-v7'
 const PAGES = ['/app', '/', '/privacy', '/terms', '/support']
 const WIDGET_FILES = ['/widgets/quick-tools.json', '/widgets/quick-tools-data.json']
 const PRECACHE = [...PAGES, ...WIDGET_FILES, '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/app-icon.png', '/apple-icon.png']

@@ -22,12 +22,16 @@ type EditionStatus = 'checking' | 'full' | 'preview'
 type Edition = {
   status: EditionStatus
   storeLinks: TrialStoreLink[]
+  platform: DevicePlatform
+  installed: boolean
   isLocked: (id: ToolId) => boolean
 }
 
 const EditionContext = createContext<Edition>({
   status: 'full',
   storeLinks: [],
+  platform: 'other',
+  installed: false,
   isLocked: () => false,
 })
 
@@ -46,18 +50,64 @@ function isStoreLaunch(androidPackage: string): boolean {
   return referrer.replace(/\/$/, '') === `android-app://${androidPackage}`
 }
 
-function readEdition(androidPackage: string): Exclude<EditionStatus, 'checking'> {
+function rememberStoreCopy() {
   try {
-    if (localStorage.getItem(STORE_APP_KEY) === '1') return 'full'
-    if (isStoreLaunch(androidPackage)) {
-      localStorage.setItem(STORE_APP_KEY, '1')
-      return 'full'
-    }
-    return 'preview'
+    localStorage.setItem(STORE_APP_KEY, '1')
+  } catch {}
+}
+
+function hasStoreFlag() {
+  try {
+    return localStorage.getItem(STORE_APP_KEY) === '1'
   } catch {
-    // Storage can be blocked (strict privacy modes); never lock a paid copy out then.
-    return isStoreLaunch(androidPackage) ? 'full' : 'preview'
+    return false
   }
+}
+
+function readEdition(androidPackage: string): Exclude<EditionStatus, 'checking'> {
+  if (hasStoreFlag()) return 'full'
+  if (isStoreLaunch(androidPackage)) {
+    rememberStoreCopy()
+    return 'full'
+  }
+  return 'preview'
+}
+
+type DigitalGoodsWindow = Window & { getDigitalGoodsService?: (provider: string) => Promise<unknown> }
+
+// Second signal for Windows: Edge only exposes Microsoft Store billing to apps the
+// Store installed, so it still recognises a paid copy whose launch referrer was lost.
+async function isMicrosoftStoreInstall(): Promise<boolean> {
+  const getService = (window as DigitalGoodsWindow).getDigitalGoodsService
+  if (typeof getService !== 'function') return false
+  try {
+    return Boolean(await getService.call(window, 'https://store.microsoft.com/billing'))
+  } catch {
+    return false
+  }
+}
+
+export type DevicePlatform = 'windows' | 'android' | 'other'
+
+function detectPlatform(): DevicePlatform {
+  const ua = navigator.userAgent
+  if (/Android/i.test(ua)) return 'android'
+  if (/Windows/i.test(ua)) return 'windows'
+  return 'other'
+}
+
+const PLATFORM_STORE: Record<Exclude<DevicePlatform, 'other'>, string> = {
+  windows: 'microsoft-store',
+  android: 'google-play',
+}
+
+// Show the store for this device first, and only that store inside an installed app.
+function orderStoreLinks(links: TrialStoreLink[], platform: DevicePlatform, installed: boolean) {
+  if (platform === 'other') return links
+  const preferred = PLATFORM_STORE[platform]
+  const match = links.filter((link) => link.id === preferred)
+  if (installed && match.length > 0) return match
+  return [...match, ...links.filter((link) => link.id !== preferred)]
 }
 
 export function TrialGuard({
@@ -70,14 +120,32 @@ export function TrialGuard({
   androidPackage: string
 }) {
   const [status, setStatus] = useState<EditionStatus>('checking')
+  const [platform, setPlatform] = useState<DevicePlatform>('other')
+  const [installed, setInstalled] = useState(false)
 
   useEffect(() => {
-    setStatus(readEdition(androidPackage))
+    setPlatform(detectPlatform())
+    setInstalled(matchMedia('(display-mode: standalone)').matches)
+    const initial = readEdition(androidPackage)
+    setStatus(initial)
+    if (initial === 'full') return
+
+    let cancelled = false
+    isMicrosoftStoreInstall().then((fromStore) => {
+      if (!fromStore || cancelled) return
+      rememberStoreCopy()
+      setStatus('full')
+    })
+    return () => {
+      cancelled = true
+    }
   }, [androidPackage])
 
   const edition: Edition = {
     status,
-    storeLinks,
+    storeLinks: orderStoreLinks(storeLinks, platform, installed),
+    platform,
+    installed,
     isLocked: (id) => status === 'preview' && !isFreeTool(id),
   }
 
@@ -134,8 +202,27 @@ function StoreBadges({ storeLinks }: { storeLinks: TrialStoreLink[] }) {
   )
 }
 
+function AlreadyBoughtHelp({ platform }: { platform: DevicePlatform }) {
+  const steps =
+    platform === 'android'
+      ? 'Close Electrical Kit™ completely, then open it again from the icon Google Play installed on your home screen.'
+      : 'Close every Electrical Kit™ window, then open it again from the Start menu or from your Library in the Microsoft Store.'
+  return (
+    <div className="flex flex-col gap-1 rounded-lg border bg-background p-4 text-sm leading-relaxed">
+      <p className="font-semibold">Already bought it?</p>
+      <p className="text-pretty text-muted-foreground">
+        {`${steps} The full app unlocks on that launch and stays unlocked. Still locked? Contact `}
+        <a href="/support" className="font-medium text-primary underline underline-offset-4">
+          support
+        </a>
+        .
+      </p>
+    </div>
+  )
+}
+
 export function LockedTool({ id }: { id: ToolId }) {
-  const { storeLinks } = useEdition()
+  const { storeLinks, platform, installed } = useEdition()
   const tool = getTool(id)
   const Symbol = tool.symbol
   const freeTools = FREE_TOOL_IDS.map(getTool)
@@ -182,6 +269,7 @@ export function LockedTool({ id }: { id: ToolId }) {
             ) : (
               <p className="text-sm text-muted-foreground">Coming soon to Google Play and the Microsoft Store.</p>
             )}
+            {installed && <AlreadyBoughtHelp platform={platform} />}
           </div>
         </div>
       </div>

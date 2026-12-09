@@ -25,11 +25,12 @@ export const ToolSearch = forwardRef<ToolSearchHandle, { active: ToolId; onSelec
     }))
 
     const results = useMemo(() => {
-      const q = query.trim().toLowerCase()
-      if (!q) return [...TOOLS]
-      return TOOLS.filter((t) =>
-        `${t.label} ${t.blurb} ${'keywords' in t ? t.keywords : ''}`.toLowerCase().includes(q),
-      )
+      const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+      if (terms.length === 0) return [...TOOLS]
+      return TOOLS.filter((t) => {
+        const haystack = `${t.label} ${t.blurb} ${'keywords' in t ? t.keywords : ''}`.toLowerCase()
+        return terms.every((term) => haystack.includes(term))
+      })
     }, [query])
 
     function choose(id: ToolId) {

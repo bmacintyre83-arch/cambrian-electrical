@@ -1,9 +1,9 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { Check, Lock } from 'lucide-react'
-import { FREE_TOOL_IDS, TOOL_HIGHLIGHTS, TOTAL_TOOLS, isFreeTool } from '@/lib/edition'
+import { TOOL_HIGHLIGHTS, TOTAL_TOOLS } from '@/lib/edition'
 import { getTool, type ToolId } from '@/lib/tools'
 
 // v2: the v1 flag was also set by copies installed straight from the website.
@@ -146,7 +146,7 @@ export function TrialGuard({
     storeLinks: orderStoreLinks(storeLinks, platform, installed),
     platform,
     installed,
-    isLocked: (id) => status === 'preview' && !isFreeTool(id),
+    isLocked: () => status === 'preview',
   }
 
   return (
@@ -163,14 +163,20 @@ function PreviewBanner() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm md:px-6">
         <p className="leading-relaxed">
           <strong className="font-semibold">Free browser preview:</strong>{' '}
-          {`${FREE_TOOL_IDS.length} of ${TOTAL_TOOLS} tools unlocked.`}
+          {`a short sample of each of the ${TOTAL_TOOLS} tools.`}
         </p>
-        <a
-          href="#unlock"
+        {/* A button, not href="#unlock": the app routes on the URL hash, so a hash link would switch tools. */}
+        <button
+          type="button"
+          onClick={() => {
+            const target = document.getElementById(UNLOCK_ID)
+            target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            target?.focus({ preventScroll: true })
+          }}
           className="rounded-md font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {`Get all ${TOTAL_TOOLS} in the app`}
-        </a>
+          {`Get the full ${TOTAL_TOOLS} tools in the app`}
+        </button>
       </div>
     </div>
   )
@@ -221,17 +227,82 @@ function AlreadyBoughtHelp({ platform }: { platform: DevicePlatform }) {
   )
 }
 
-export function LockedTool({ id }: { id: ToolId }) {
+const UNLOCK_ID = 'unlock'
+
+// Shows the top of the real tool, faded out and non-interactive, followed by the unlock card.
+const PREVIEW_MAX_PX = { mobile: 512, desktop: 640 }
+// Short tools would fit entirely under the cap, so never show more than this share of a tool.
+const PREVIEW_MAX_SHARE = 0.65
+
+function usePreviewHeight() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [height, setHeight] = useState<number>()
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const desktop = matchMedia('(min-width: 768px)')
+    const measure = () => {
+      const cap = desktop.matches ? PREVIEW_MAX_PX.desktop : PREVIEW_MAX_PX.mobile
+      setHeight(Math.round(Math.min(cap, el.scrollHeight * PREVIEW_MAX_SHARE)))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    if (el.firstElementChild) observer.observe(el.firstElementChild)
+    desktop.addEventListener('change', measure)
+    return () => {
+      observer.disconnect()
+      desktop.removeEventListener('change', measure)
+    }
+  }, [])
+
+  return { ref, height }
+}
+
+export function ToolPreview({ id, children }: { id: ToolId; children: ReactNode }) {
+  const tool = getTool(id)
+  const { ref, height } = usePreviewHeight()
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="relative">
+        <p className="sr-only">{`Preview of the first part of ${tool.label}. The full tool is in the app.`}</p>
+        <div
+          inert
+          aria-hidden="true"
+          data-tool-preview
+          ref={ref}
+          style={height ? { maxHeight: height } : undefined}
+          className="pointer-events-none max-h-80 select-none overflow-clip md:max-h-96"
+        >
+          <div>{children}</div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent via-background/85 to-background"
+        />
+        <p className="absolute inset-x-0 bottom-3 flex justify-center">
+          <span className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-widest text-muted-foreground shadow-sm">
+            <Lock aria-hidden="true" className="size-3.5" />
+            Preview
+          </span>
+        </p>
+      </div>
+      <LockedTool id={id} />
+    </div>
+  )
+}
+
+function LockedTool({ id }: { id: ToolId }) {
   const { storeLinks, platform, installed } = useEdition()
   const tool = getTool(id)
   const Symbol = tool.symbol
-  const freeTools = FREE_TOOL_IDS.map(getTool)
 
   return (
     <section
-      id="unlock"
+      id={UNLOCK_ID}
+      tabIndex={-1}
       aria-labelledby="unlock-title"
-      className="flex scroll-mt-6 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground"
+      className="flex scroll-mt-6 flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground focus:outline-none"
     >
       <div className="flex flex-col gap-6 p-6 md:flex-row md:items-start md:gap-8 md:p-8">
         <div className="flex size-20 shrink-0 items-center justify-center rounded-xl border bg-background text-primary [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:8px_8px]">
@@ -272,26 +343,6 @@ export function LockedTool({ id }: { id: ToolId }) {
             {installed && <AlreadyBoughtHelp platform={platform} />}
           </div>
         </div>
-      </div>
-
-      <div className="flex flex-col gap-3 border-t bg-background px-6 py-5 md:px-8">
-        <p className="text-sm font-medium">Free to use in your browser</p>
-        <ul className="flex flex-wrap gap-2">
-          {freeTools.map((free) => {
-            const FreeSymbol = free.symbol
-            return (
-              <li key={free.id}>
-                <a
-                  href={`#${free.id}`}
-                  className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <FreeSymbol className="size-4 shrink-0 text-primary" />
-                  {free.label}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
       </div>
     </section>
   )

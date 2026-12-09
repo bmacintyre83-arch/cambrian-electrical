@@ -29,7 +29,7 @@ export function getAndroidPackageName(): string | undefined {
 }
 
 // Stores that have launched are always shown as live download links.
-const LAUNCHED_STORES: StoreLink['id'][] = ['google-play', 'microsoft-store']
+const LAUNCHED_STORES: StoreLink['id'][] = ['microsoft-store']
 
 // Stores that have not launched stay "Coming soon" until STORES_LIVE=true is set in
 // the project's environment variables.
@@ -51,18 +51,18 @@ function listStoreLinks(): StoreLink[] {
 
   return [
     {
-      id: 'google-play',
-      store: 'Google Play',
-      devices: 'Android phones, tablets and Chromebooks',
-      href: clean(process.env.GOOGLE_PLAY_URL) ?? playFromPackage,
-      badge: { src: '/badges/google-play.png', width: 646, height: 250, alt: 'Get it on Google Play' },
-    },
-    {
       id: 'microsoft-store',
       store: 'Microsoft Store',
       devices: 'Windows 11 and Windows 10 PCs',
       href: getMicrosoftStoreUrl(),
       badge: { src: '/badges/microsoft-store.svg', width: 161, height: 44, alt: 'Get it from Microsoft' },
+    },
+    {
+      id: 'google-play',
+      store: 'Google Play',
+      devices: 'Android phones, tablets and Chromebooks',
+      href: clean(process.env.GOOGLE_PLAY_URL) ?? playFromPackage,
+      badge: { src: '/badges/google-play.png', width: 646, height: 250, alt: 'Get it on Google Play' },
     },
   ]
 }

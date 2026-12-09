@@ -13,7 +13,7 @@ import { REMEMBER_STORE_LAUNCH } from '@/lib/store-launch'
 export const metadata: Metadata = {
   title: 'STUDBUD Apps · Offline toolkits for the trades · Electrical Kit™ available now',
   description:
-    "Ohm's law solver, scientific calculator, schematic symbols, study quizzes and safety notes for electrical students. Get it on Google Play and the Microsoft Store.",
+    "Ohm's law solver, scientific calculator, schematic symbols, study quizzes and safety notes for electrical students. Get it now on the Microsoft Store. Google Play coming soon.",
   alternates: { canonical: '/' },
 }
 
@@ -48,7 +48,7 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(links) }} />
       <HomeHeader />
       <main className="flex flex-col">
-        <HomeHero />
+        <HomeHero links={links} />
         <HomeElectrical links={links} />
         <HomeFeatures />
         <HomeGallery />

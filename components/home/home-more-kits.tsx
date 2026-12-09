@@ -1,5 +1,6 @@
 import Image from 'next/image'
-import { UPCOMING_KITS } from '@/lib/kits'
+import { KIT_STATUS_LABEL, UPCOMING_KITS } from '@/lib/kits'
+import { cn } from '@/lib/utils'
 
 
 export function HomeMoreKits() {
@@ -22,8 +23,15 @@ export function HomeMoreKits() {
             <li key={kit.name} className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <Image src={kit.icon || '/placeholder.svg'} alt="" title={kit.name} width={56} height={56} className="size-14 rounded-2xl" />
-                <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                  Coming soon
+                <span
+                  className={cn(
+                    'rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider',
+                    kit.status === 'coming-soon'
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border text-muted-foreground',
+                  )}
+                >
+                  {KIT_STATUS_LABEL[kit.status]}
                 </span>
               </div>
               <div className="flex flex-col gap-1.5">

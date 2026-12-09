@@ -1,9 +1,12 @@
 import Image from 'next/image'
-import { ELECTRICAL_KIT, UPCOMING_KITS, type Kit } from '@/lib/kits'
+import { ELECTRICAL_KIT, KIT_STATUS_LABEL, UPCOMING_KITS, type Kit } from '@/lib/kits'
 import { cn } from '@/lib/utils'
 
 // Electrical sits in the centre tile, matching the store feature graphic.
 const GRID_ORDER = ['plumbing', 'hvac', 'carpentry', 'welding', 'electrical', 'automotive', 'diesel', 'masonry', 'millwright']
+
+// Tiles are narrow, so they carry a short label; screen readers get the full one.
+const TILE_LABEL: Record<Kit['status'], string> = { available: 'Available', 'coming-soon': 'Soon', planned: '' }
 
 const ALL_KITS: Kit[] = [ELECTRICAL_KIT, ...UPCOMING_KITS]
 
@@ -24,15 +27,22 @@ export function KitGrid({ className }: { className?: string }) {
               width={224}
               height={224}
               priority={live}
-              className={cn('aspect-square h-auto w-full', !live && 'opacity-60 grayscale-[35%]')}
+              className={cn(
+                'aspect-square h-auto w-full',
+                kit.status === 'planned' && 'opacity-60 grayscale-[35%]',
+                kit.status === 'coming-soon' && 'opacity-90',
+              )}
             />
             <span
               className={cn(
-                'absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-t-md px-2 pb-1 pt-0.5 font-mono text-[10px] font-medium uppercase tracking-wider sm:text-[11px]',
-                live ? 'bg-accent text-accent-foreground' : 'sr-only',
+                'absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-t-md px-2 pb-1 pt-0.5 font-mono text-[10px] font-medium uppercase tracking-wider',
+                kit.status === 'available' && 'bg-accent text-accent-foreground',
+                kit.status === 'coming-soon' && 'bg-hero-foreground text-hero',
+                kit.status === 'planned' && 'sr-only',
               )}
             >
-              {live ? 'Available now' : 'Coming soon'}
+              <span aria-hidden="true">{TILE_LABEL[kit.status]}</span>
+              <span className="sr-only">{KIT_STATUS_LABEL[kit.status]}</span>
             </span>
           </>
         )

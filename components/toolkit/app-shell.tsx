@@ -24,7 +24,7 @@ import { SymbolsReference } from './symbols-reference'
 import { ToolNav, toolHref } from './tool-nav'
 import { ToolSearch, type ToolSearchHandle } from './tool-search'
 import { MobileSectionBar, useSectionNav } from './section-tabs'
-import { LockedTool, useEdition } from './trial-guard'
+import { ToolPreview, useEdition } from './trial-guard'
 import { TOOL_GROUPS, TOOLS, getTool, type ToolId } from '@/lib/tools'
 import { LIABILITY_NOTICE } from '@/lib/legal'
 import { UsageAgreement } from '@/components/usage-agreement'
@@ -226,10 +226,10 @@ export function AppShell() {
 function ActiveTool({ id, onOpenTool }: { id: ToolId; onOpenTool: (id: ToolId) => void }) {
   const edition = useEdition()
   if (edition.status === 'checking') return null
-  if (edition.isLocked(id)) return <LockedTool id={id} />
-  if (id === 'textbook') return <TextbookGuide onOpenTool={onOpenTool} />
-  const Component = COMPONENTS[id]
-  return <Component />
+  const Component = id === 'textbook' ? null : COMPONENTS[id]
+  const content = Component ? <Component /> : <TextbookGuide onOpenTool={onOpenTool} />
+  if (edition.isLocked(id)) return <ToolPreview id={id}>{content}</ToolPreview>
+  return content
 }
 
 function PagerLink({ tool, direction }: { tool: (typeof TOOLS)[number]; direction: 'prev' | 'next' }) {

@@ -21,7 +21,7 @@ export function HomeMoreKits() {
           {UPCOMING_KITS.map((kit) => (
             <li key={kit.name} className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5">
               <div className="flex items-start justify-between gap-3">
-                <Image src={kit.icon || '/placeholder.svg'} alt="" width={56} height={56} className="size-14 rounded-2xl" />
+                <Image src={kit.icon || '/placeholder.svg'} alt="" title={kit.name} width={56} height={56} className="size-14 rounded-2xl" />
                 <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
                   Coming soon
                 </span>

@@ -34,7 +34,7 @@ export function HomeHero() {
             href="#electrical"
             className="group mt-2 flex w-full max-w-md items-center gap-4 rounded-2xl border border-accent/50 bg-hero-foreground/5 p-3 pr-5 transition-colors hover:border-accent hover:bg-hero-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <Image src="/app-icon.png" alt="" width={56} height={56} className="size-14 shrink-0 rounded-xl" />
+            <Image src="/app-icon.png" alt="" title="Electrical Kit" width={56} height={56} className="size-14 shrink-0 rounded-xl" />
             <span className="flex flex-1 flex-col gap-0.5">
               <span className="font-mono text-[11px] uppercase tracking-widest text-accent">Available now</span>
               <span className="font-semibold">{APP_INFO.name}</span>

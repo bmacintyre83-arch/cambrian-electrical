@@ -63,7 +63,7 @@ export function HomeGetIt({ links }: { links: StoreLink[] }) {
     <section aria-labelledby="get-it" className="border-t border-border">
       <div className="mx-auto flex max-w-xl flex-col items-center gap-10 px-5 py-20 text-center md:py-28">
         <div className="flex flex-col items-center gap-4">
-          <Image src="/app-icon.png" alt="" width={72} height={72} className="size-16 rounded-2xl md:size-[72px]" />
+          <Image src="/app-icon.png" alt="" title="Electrical Kit" width={72} height={72} className="size-16 rounded-2xl md:size-[72px]" />
           <h2 id="get-it" className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
             Get {APP_INFO.name}
           </h2>

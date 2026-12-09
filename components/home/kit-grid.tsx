@@ -41,8 +41,20 @@ export function KitGrid({ className }: { className?: string }) {
           <li
             key={kit.slug}
             style={{ animationDelay: `${index * 60}ms` }}
-            className="duration-500 animate-in fade-in zoom-in-95 fill-mode-both"
+            title={kit.name}
+            className="group relative duration-500 animate-in fade-in zoom-in-95 fill-mode-both hover:z-20 focus-within:z-20"
           >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'pointer-events-none absolute -top-2 z-20 -translate-y-full whitespace-nowrap rounded-md bg-hero-foreground px-2.5 py-1 text-xs font-semibold text-hero opacity-0 shadow-lg transition-all duration-200 group-hover:-top-3 group-hover:opacity-100 group-focus-within:-top-3 group-focus-within:opacity-100 sm:text-sm',
+                index % 3 === 0 && 'left-0',
+                index % 3 === 1 && 'left-1/2 -translate-x-1/2',
+                index % 3 === 2 && 'right-0',
+              )}
+            >
+              {kit.name}
+            </span>
             {live ? (
               <a
                 href="#electrical"

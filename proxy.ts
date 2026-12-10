@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { ELECTRICAL_KIT, KIT_SUBDOMAINS, ROOT_DOMAIN } from '@/lib/kits'
-import { inDevelopmentKitsVisible } from '@/lib/kit-access'
+import { inDevelopmentKitsVisible, plumbingKitLive } from '@/lib/kit-access'
 
 function safeEqual(a: string, b: string) {
   const left = new TextEncoder().encode(a)
@@ -33,8 +33,11 @@ function kitSubdomain(host: string | null) {
 }
 
 
+function isPlumbingPath(pathname: string) {
+  return pathname === '/plumbing' || pathname.startsWith('/plumbing/')
+}
+
 function isInDevelopmentKitPath(pathname: string) {
-  if (pathname === '/plumbing' || pathname.startsWith('/plumbing/')) return true
   // Kit icons live in /public/kits/*.png and must stay public for the homepage.
   return pathname.startsWith('/kits/') && !pathname.slice('/kits/'.length).includes('.')
 }
@@ -50,11 +53,13 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (pathname === '/beta' || pathname.startsWith('/beta/')) return betaGate(request)
 
+  if (isPlumbingPath(pathname) && !plumbingKitLive) return hiddenKitResponse()
   if (isInDevelopmentKitPath(pathname) && !inDevelopmentKitsVisible) return hiddenKitResponse()
 
   const kit = kitSubdomain(request.headers.get('host'))
   if (kit && kit !== ELECTRICAL_KIT.slug) {
-    if (!inDevelopmentKitsVisible) return NextResponse.redirect(`https://${ROOT_DOMAIN}/`, 307)
+    const visible = kit === 'plumbing' ? plumbingKitLive : inDevelopmentKitsVisible
+    if (!visible) return NextResponse.redirect(`https://${ROOT_DOMAIN}/`, 307)
     if (pathname === '/') {
       const target = kit === 'plumbing' ? '/plumbing' : `/kits/${kit}`
       return NextResponse.rewrite(new URL(target, request.url))

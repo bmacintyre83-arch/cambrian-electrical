@@ -2,6 +2,7 @@
 // Google Play's Trusted Web Activity checks this file to prove the Android app and
 // this website belong to the same owner, which hides the browser address bar.
 import { getAndroidPackageName } from '@/lib/store-links'
+import { getPlumbingAndroidPackage, isPlumbingHost } from '@/lib/plumbing/app'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,14 +20,18 @@ const PLAY_SIGNING_FINGERPRINTS = [
 
 const FINGERPRINT_PATTERN = /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/
 
-export function GET() {
-  const packageName = getAndroidPackageName()
-  const fromEnv = (process.env.ANDROID_SHA256_CERT_FINGERPRINTS ?? '')
-    .split(',')
-    .map((value) => value.trim().toUpperCase())
-  const fingerprints = [...new Set([...PLAY_SIGNING_FINGERPRINTS, ...fromEnv])].filter((value) =>
-    FINGERPRINT_PATTERN.test(value),
-  )
+const parseFingerprints = (value?: string) =>
+  (value ?? '').split(',').map((entry) => entry.trim().toUpperCase())
+
+export function GET(request: Request) {
+  // plumbing.studbudapps.com is a separate Play app with its own package and signing key,
+  // so it must never vouch for the Electrical Kit package (or the other way round).
+  const plumbing = isPlumbingHost(request.headers.get('host'))
+  const packageName = plumbing ? getPlumbingAndroidPackage() : getAndroidPackageName()
+  const candidates = plumbing
+    ? parseFingerprints(process.env.PLUMBING_ANDROID_SHA256_CERT_FINGERPRINTS)
+    : [...PLAY_SIGNING_FINGERPRINTS, ...parseFingerprints(process.env.ANDROID_SHA256_CERT_FINGERPRINTS)]
+  const fingerprints = [...new Set(candidates)].filter((value) => FINGERPRINT_PATTERN.test(value))
 
   const statements =
     packageName && fingerprints.length > 0

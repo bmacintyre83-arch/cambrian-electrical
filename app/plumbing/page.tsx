@@ -1,16 +1,19 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { inDevelopmentKitsVisible } from '@/lib/kit-access'
+import { plumbingKitLive } from '@/lib/kit-access'
+import { PLUMBING_DESCRIPTION, PLUMBING_URL } from '@/lib/plumbing/app'
 import { PlumbingShell } from '@/components/plumbing/plumbing-shell'
+
+const launched = process.env.PLUMBING_KIT_LIVE?.trim().toLowerCase() === 'true'
 
 export const metadata: Metadata = {
   title: 'Plumbing Kit · STUDBUD Apps',
-  description:
-    'Offline plumbing calculators, pipe and fitting reference, code concepts, study questions and safety for plumbing students, apprentices and licensed plumbers.',
-  robots: { index: false, follow: false },
+  description: PLUMBING_DESCRIPTION,
+  alternates: { canonical: PLUMBING_URL },
+  robots: launched ? { index: true, follow: true } : { index: false, follow: false },
 }
 
 export default function PlumbingPage() {
-  if (!inDevelopmentKitsVisible) notFound()
+  if (!plumbingKitLive) notFound()
   return <PlumbingShell />
 }

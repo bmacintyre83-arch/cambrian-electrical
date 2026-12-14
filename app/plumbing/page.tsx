@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { plumbingKitLive } from '@/lib/kit-access'
+import { kitPreviewGranted } from '@/lib/kit-preview'
 import { PLUMBING_DESCRIPTION, PLUMBING_URL } from '@/lib/plumbing/app'
 import { PlumbingShell } from '@/components/plumbing/plumbing-shell'
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   robots: launched ? { index: true, follow: true } : { index: false, follow: false },
 }
 
-export default function PlumbingPage() {
-  if (!plumbingKitLive) notFound()
+export default async function PlumbingPage() {
+  if (!plumbingKitLive && !(await kitPreviewGranted())) notFound()
   return <PlumbingShell />
 }

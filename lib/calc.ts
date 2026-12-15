@@ -74,14 +74,15 @@ export function evaluate(input: string, mode: AngleMode, ans = 0): number {
   const fromRad = (x: number) => (mode === 'deg' ? (x * 180) / Math.PI : x)
 
   // Floating-point trig leaves residue like sin(180°) = 1.2e-16; snap that to an exact 0.
-  const snap = (x: number) => (Math.abs(x) < 1e-15 ? 0 : x)
+  const snap = (value: number, angle: number, offset = 0) =>
+    Math.abs(value) < 1e-15 && (angle - offset) % (mode === 'deg' ? 180 : Math.PI) === 0 ? 0 : value
 
   const FUNCTIONS: Record<string, (x: number) => number> = {
-    sin: (x) => snap(Math.sin(toRad(x))),
-    cos: (x) => snap(Math.cos(toRad(x))),
+    sin: (x) => snap(Math.sin(toRad(x)), x),
+    cos: (x) => snap(Math.cos(toRad(x)), x, mode === 'deg' ? 90 : Math.PI / 2),
     tan: (x) => {
       if (mode === 'deg' && Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) throw new CalcError('tan is undefined here')
-      return snap(Math.tan(toRad(x)))
+      return snap(Math.tan(toRad(x)), x)
     },
     asin: (x) => fromRad(Math.asin(x)),
     acos: (x) => fromRad(Math.acos(x)),

@@ -23,9 +23,13 @@ const ANDROID_PACKAGE_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)
 
 // Returns the Play package ID only when it has a valid Android format, so a
 // mistyped value (or a pasted secret) is never published in public files.
+export function isValidAndroidPackage(value: string) {
+  return ANDROID_PACKAGE_PATTERN.test(value)
+}
+
 export function getAndroidPackageName(): string | undefined {
   const value = process.env.ANDROID_PACKAGE_NAME?.trim()
-  return value && ANDROID_PACKAGE_PATTERN.test(value) ? value : undefined
+  return value && isValidAndroidPackage(value) ? value : undefined
 }
 
 // Stores that have launched are always shown as live download links.

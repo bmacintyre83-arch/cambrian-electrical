@@ -14,13 +14,15 @@ test('electrical toolkit opens the first tool', async ({ page }) => {
 })
 
 test('plumbing kit opens the first tool', async ({ page }) => {
-  await page.goto('/plumbing')
+  const response = await page.goto('/plumbing')
+  test.skip(response?.status() === 404, 'Plumbing Kit is hidden on this deployment (PLUMBING_KIT_LIVE is not set)')
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
 test('trade kit page renders the carpentry kit', async ({ page }) => {
-  await page.goto('/kits/carpentry')
+  const response = await page.goto('/kits/carpentry')
+  test.skip(response?.status() === 404, 'Carpentry Kit is still in development and hidden on deployments')
   await expect(page).toHaveTitle(/Carpentry Kit/)
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

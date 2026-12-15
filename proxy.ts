@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { ELECTRICAL_KIT, KIT_SUBDOMAINS, ROOT_DOMAIN } from '@/lib/kits'
-import { inDevelopmentKitsVisible } from '@/lib/kit-access'
+import { KIT_PREVIEW_HEADER, inDevelopmentKitsVisible, plumbingKitLive } from '@/lib/kit-access'
 
 function safeEqual(a: string, b: string) {
   const left = new TextEncoder().encode(a)
@@ -33,8 +33,11 @@ function kitSubdomain(host: string | null) {
 }
 
 
+function isPlumbingPath(pathname: string) {
+  return pathname === '/plumbing' || pathname.startsWith('/plumbing/')
+}
+
 function isInDevelopmentKitPath(pathname: string) {
-  if (pathname === '/plumbing' || pathname.startsWith('/plumbing/')) return true
   // Kit icons live in /public/kits/*.png and must stay public for the homepage.
   return pathname.startsWith('/kits/') && !pathname.slice('/kits/'.length).includes('.')
 }
@@ -46,40 +49,68 @@ function hiddenKitResponse() {
   })
 }
 
+function kitHome(kit: string) {
+  return kit === 'plumbing' ? '/plumbing' : `/kits/${kit}`
+}
+
+function markPrivate(response: NextResponse) {
+  response.headers.set('Cache-Control', 'private, no-store')
+  response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  return response
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   if (pathname === '/beta' || pathname.startsWith('/beta/')) return betaGate(request)
 
-  if (isInDevelopmentKitPath(pathname) && !inDevelopmentKitsVisible) return hiddenKitResponse()
+  const requestHeaders = new Headers(request.headers)
+  requestHeaders.delete(KIT_PREVIEW_HEADER)
 
   const kit = kitSubdomain(request.headers.get('host'))
-  if (kit && kit !== ELECTRICAL_KIT.slug) {
-    if (!inDevelopmentKitsVisible) return NextResponse.redirect(`https://${ROOT_DOMAIN}/`, 307)
-    if (pathname === '/') {
-      const target = kit === 'plumbing' ? '/plumbing' : `/kits/${kit}`
-      return NextResponse.rewrite(new URL(target, request.url))
-    }
+  const isOtherKit = Boolean(kit && kit !== ELECTRICAL_KIT.slug)
+  const kitReleased = kit === 'plumbing' ? plumbingKitLive : inDevelopmentKitsVisible
+
+  // Unreleased kits open on their own subdomain for anyone with the beta login.
+  if (kit && isOtherKit && !kitReleased) {
+    const access = checkBetaAccess(request)
+    if (access !== 'granted') return betaChallenge(access)
+    requestHeaders.set(KIT_PREVIEW_HEADER, '1')
+    const response =
+      pathname === '/'
+        ? NextResponse.rewrite(new URL(kitHome(kit), request.url), { request: { headers: requestHeaders } })
+        : NextResponse.next({ request: { headers: requestHeaders } })
+    return markPrivate(response)
   }
-  return NextResponse.next()
+
+  if (isPlumbingPath(pathname) && !plumbingKitLive) return hiddenKitResponse()
+  if (isInDevelopmentKitPath(pathname) && !inDevelopmentKitsVisible) return hiddenKitResponse()
+
+  if (kit && isOtherKit && pathname === '/') {
+    return NextResponse.rewrite(new URL(kitHome(kit), request.url), { request: { headers: requestHeaders } })
+  }
+  return NextResponse.next({ request: { headers: requestHeaders } })
 }
 
-function betaGate(request: NextRequest) {
+function checkBetaAccess(request: NextRequest) {
   const expectedUser = process.env.BETA_USERNAME
   const expectedPassword = process.env.BETA_PASSWORD
-
-  if (!expectedUser || !expectedPassword) {
-    return new NextResponse('Beta access is not configured.', { status: 503 })
-  }
+  if (!expectedUser || !expectedPassword) return 'unconfigured' as const
 
   const credentials = readCredentials(request.headers.get('authorization'))
   const userOk = safeEqual(credentials?.username ?? '', expectedUser)
   const passwordOk = safeEqual(credentials?.password ?? '', expectedPassword)
+  return credentials && userOk && passwordOk ? ('granted' as const) : ('denied' as const)
+}
 
-  if (credentials && userOk && passwordOk) {
-    const response = NextResponse.next()
-    response.headers.set('Cache-Control', 'private, no-store')
-    response.headers.set('X-Robots-Tag', 'noindex, nofollow')
-    return response
+function betaGate(request: NextRequest) {
+  const access = checkBetaAccess(request)
+  if (access === 'granted') return markPrivate(NextResponse.next())
+  return betaChallenge(access)
+}
+
+function betaChallenge(access: 'unconfigured' | 'denied') {
+  if (access === 'unconfigured') {
+    return new NextResponse('Beta access is not configured.', { status: 503 })
   }
 
   return new NextResponse('Sign in with the tester username and password.', {

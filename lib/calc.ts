@@ -3,7 +3,7 @@ export type AngleMode = 'deg' | 'rad'
 type Token =
   | { type: 'num'; value: number }
   | { type: 'ident'; value: string }
-  | { type: 'op'; value: '+' | '-' | '*' | '/' | '^' | '!' }
+  | { type: 'op'; value: '+' | '-' | '*' | '/' | '^' | '!' | 'E' }
   | { type: 'lparen' }
   | { type: 'rparen' }
 
@@ -18,6 +18,10 @@ const SYMBOL_MAP: Record<string, string> = {
   '√': 'sqrt',
   'π': 'pi',
 }
+
+const KNOWN_NAMES = new Set([
+  'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'ln', 'log', 'sqrt', 'cbrt', 'abs', 'exp', 'pi', 'e', 'ans',
+])
 
 function tokenize(input: string): Token[] {
   const src = input.replace(/[×·÷−–√π]/g, (c) => {
@@ -41,8 +45,19 @@ function tokenize(input: string): Token[] {
     }
     const ident = src.slice(i).match(/^[A-Za-z]+/)
     if (ident) {
-      tokens.push({ type: 'ident', value: ident[0].toLowerCase() })
-      i += ident[0].length
+      let word = ident[0]
+      // Uppercase E is the EE key (× 10^n), so split it out of runs like "AnsE" instead of reading it as Euler's e.
+      if (word === 'E' || (!KNOWN_NAMES.has(word.toLowerCase()) && word.includes('E'))) {
+        const cut = word.indexOf('E')
+        if (cut === 0) {
+          tokens.push({ type: 'op', value: 'E' })
+          i++
+          continue
+        }
+        word = word.slice(0, cut)
+      }
+      tokens.push({ type: 'ident', value: word.toLowerCase() })
+      i += word.length
       continue
     }
     if ('+-*/^!'.includes(ch)) {
@@ -152,12 +167,29 @@ export function evaluate(input: string, mode: AngleMode, ans = 0): number {
   }
 
   function postfix(): number {
-    let value = primary()
-    while (isOp('!')) {
-      pos++
-      value = factorial(value)
+    let value = isOp('E') ? 1 : primary()
+    for (;;) {
+      if (isOp('!')) {
+        pos++
+        value = factorial(value)
+        continue
+      }
+      if (isOp('E')) {
+        pos++
+        let sign = 1
+        if (isOp('-')) {
+          pos++
+          sign = -1
+        } else if (isOp('+')) {
+          pos++
+        }
+        const t = tokens[pos++]
+        if (t?.type !== 'num') throw new CalcError('EE needs a power of ten, e.g. 2E3')
+        value *= 10 ** (sign * t.value)
+        continue
+      }
+      return value
     }
-    return value
   }
 
   function primary(): number {

@@ -136,7 +136,7 @@ export function ScientificCalculator() {
     if (result !== null) {
       setResult(null)
       const insert = key.insert ?? ''
-      const appliesToAnswer = key.kind === 'op' || insert.startsWith('^') || insert === '!'
+      const appliesToAnswer = key.kind === 'op' || insert.startsWith('^') || insert === '!' || insert === 'E'
       setExpr(appliesToAnswer ? `Ans${insert}` : insert)
     } else {
       setExpr((e) => e + key.insert)

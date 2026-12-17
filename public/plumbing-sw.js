@@ -1,6 +1,6 @@
 const CACHE = 'plumb-kit-v1'
 const SCOPE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, '') || '/'
-const PAGES = [...new Set([SCOPE_PATH, '/plumbing', '/privacy', '/terms', '/support'])]
+const PAGES = [...new Set([SCOPE_PATH, '/plumbing', '/plumbing/app', '/privacy', '/terms', '/support'])]
 const PRECACHE = [
   ...PAGES,
   '/plumbing/manifest.webmanifest',

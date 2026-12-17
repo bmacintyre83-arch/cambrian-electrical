@@ -62,7 +62,8 @@ export function GET(request: Request) {
   // plumbing.studbudapps.com serves the kit at its root (see proxy.ts); every other
   // host serves it at /plumbing, next to Electrical Kit.
   const onKitHost = isPlumbingHost(request.headers.get('host'))
-  const start = onKitHost ? '/' : '/plumbing'
+  // The installed app opens the full toolkit, not the /plumbing samples page.
+  const start = '/plumbing/app'
   const scope = onKitHost ? '/' : '/plumbing'
 
   const manifest = {

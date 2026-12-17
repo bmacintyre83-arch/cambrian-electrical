@@ -646,7 +646,7 @@ export const TRADE_CALCS: Record<string, TradeCalc> = {
         { label: 'Courses (nearest)', value: `${Math.round(height / course)}` },
         { label: 'Height at or below', value: feetInches(below * course), detail: `${below} courses` },
         { label: 'Height at or above', value: feetInches(above * course), detail: `${above} courses` },
-        { label: 'Story pole marks', value: `Every ${fraction(course)}` },
+        { label: 'Story pole marks', value: `Every ${fraction(course, 15)}` },
       ]
     },
   },

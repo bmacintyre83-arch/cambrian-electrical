@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { plumbingKitLive } from '@/lib/kit-access'
 import { kitPreviewGranted } from '@/lib/kit-preview'
 import { PLUMBING_DESCRIPTION, PLUMBING_URL } from '@/lib/plumbing/app'
-import { PlumbingShell } from '@/components/plumbing/plumbing-shell'
+import { PlumbingPreview } from '@/components/plumbing/plumbing-preview'
 
 const launched = process.env.PLUMBING_KIT_LIVE?.trim().toLowerCase() === 'true'
 
@@ -16,5 +16,5 @@ export const metadata: Metadata = {
 
 export default async function PlumbingPage() {
   if (!plumbingKitLive && !(await kitPreviewGranted())) notFound()
-  return <PlumbingShell />
+  return <PlumbingPreview />
 }

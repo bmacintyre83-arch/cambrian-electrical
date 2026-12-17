@@ -30,7 +30,8 @@ export const PlumbingSearch = forwardRef<
     const q = query.trim().toLowerCase()
     const score = (t: (typeof PLUMBING_TOOLS)[number]) => {
       const label = t.label.toLowerCase()
-      if (label.startsWith(q)) return 3
+      if (label.startsWith(q)) return 4
+      if (label.split(/[^a-z0-9]+/).some((word) => word.startsWith(q))) return 3
       if (label.includes(q)) return 2
       if (t.blurb.toLowerCase().includes(q)) return 1
       return `${t.keywords}`.toLowerCase().includes(q) ? 0 : -1

@@ -56,7 +56,7 @@ export default function HomePage() {
         <HomeGetIt links={links} />
         <HomeMoreKits />
       </main>
-      <HomeFooter />
+      <HomeFooter currentKit="electrical" />
     </>
   )
 }

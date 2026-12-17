@@ -47,7 +47,7 @@ export default async function KitLandingPage({ params }: Props) {
         <KitPageInside kit={kit} />
         <KitPageOthers currentSlug={kit.slug} />
       </main>
-      <HomeFooter />
+      <HomeFooter currentKit={slug} />
     </div>
   )
 }

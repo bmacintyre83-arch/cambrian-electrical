@@ -33,6 +33,8 @@ function kitSubdomain(host: string | null) {
 }
 
 
+const TOOLKIT_PATH = '/toolkit'
+
 function isPlumbingPath(pathname: string) {
   return pathname === '/plumbing' || pathname.startsWith('/plumbing/')
 }
@@ -72,16 +74,23 @@ export function proxy(request: NextRequest) {
   const isOtherKit = Boolean(kit && kit !== ELECTRICAL_KIT.slug)
   const kitReleased = kit === 'plumbing' ? plumbingKitLive : inDevelopmentKitsVisible
 
-  // Unreleased kits open on their own subdomain for anyone with the beta login.
+  // Unreleased kits show their public landing page on their own subdomain. The
+  // toolkit itself stays behind the beta login at /toolkit.
   if (kit && isOtherKit && !kitReleased) {
-    const access = checkBetaAccess(request)
-    if (access !== 'granted') return betaChallenge(access)
-    requestHeaders.set(KIT_PREVIEW_HEADER, '1')
-    const response =
-      pathname === '/'
-        ? NextResponse.rewrite(new URL(kitHome(kit), request.url), { request: { headers: requestHeaders } })
-        : NextResponse.next({ request: { headers: requestHeaders } })
-    return markPrivate(response)
+    if (pathname === '/') {
+      return NextResponse.rewrite(new URL(`/trades/${kit}`, request.url), { request: { headers: requestHeaders } })
+    }
+    const isToolkitPath = pathname === TOOLKIT_PATH || isPlumbingPath(pathname) || isInDevelopmentKitPath(pathname)
+    if (isToolkitPath) {
+      const access = checkBetaAccess(request)
+      if (access !== 'granted') return betaChallenge(access)
+      requestHeaders.set(KIT_PREVIEW_HEADER, '1')
+      const response =
+        pathname === TOOLKIT_PATH
+          ? NextResponse.rewrite(new URL(kitHome(kit), request.url), { request: { headers: requestHeaders } })
+          : NextResponse.next({ request: { headers: requestHeaders } })
+      return markPrivate(response)
+    }
   }
 
   if (isPlumbingPath(pathname) && !plumbingKitLive) return hiddenKitResponse()

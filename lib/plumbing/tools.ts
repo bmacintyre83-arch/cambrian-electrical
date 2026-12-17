@@ -14,6 +14,11 @@ import {
   WrenchSymbol,
   JointSymbol,
   BackflowSymbol,
+  TrapSymbol,
+  RoughInSymbol,
+  FlameSymbol,
+  SirenSymbol,
+  DiagnoseSymbol,
   type PlumbingSymbol,
 } from '@/components/plumbing/symbols'
 
@@ -92,6 +97,15 @@ export const PLUMBING_TOOLS = [
     keywords: 'btu recovery gph first hour tank temperature rise gallons volume pipe',
   },
   {
+    id: 'gas',
+    label: 'Gas Pipe Sizing',
+    blurb: 'BTU load to pipe size',
+    group: 'calculators',
+    symbol: FlameSymbol,
+    subtitle: 'Add up appliance loads and find the Schedule 40 steel size for natural gas by the longest-length method.',
+    keywords: 'gas btu cfh natural gas sizing schedule 40 black iron b149 ifgc nfpa 54 furnace appliance',
+  },
+  {
     id: 'pipe',
     label: 'Pipe & Tubing',
     blurb: 'Copper, PVC/ABS and PEX sizes',
@@ -146,6 +160,33 @@ export const PLUMBING_TOOLS = [
     keywords: 'solder sweat flux solvent weld primer cement pex crimp cinch press fitting thread tape dope',
   },
   {
+    id: 'traps',
+    label: 'Traps & Venting',
+    blurb: 'Trap seals, arms and vent types',
+    group: 'reference',
+    symbol: TrapSymbol,
+    subtitle: 'How traps hold their seal, how far the vent can be, and which vent type suits each layout.',
+    keywords: 'p-trap trap seal trap arm siphonage wet vent circuit vent relief vent aav air admittance valve',
+  },
+  {
+    id: 'roughin',
+    label: 'Rough-In Dimensions',
+    blurb: 'Toilet, sink and shower heights',
+    group: 'reference',
+    symbol: RoughInSymbol,
+    subtitle: 'Diagrams and typical heights for setting drains and supplies before the walls close.',
+    keywords: 'rough in toilet flange 12 inch lavatory sink shower valve head height washer box stub out',
+  },
+  {
+    id: 'troubleshoot',
+    label: 'Troubleshooting',
+    blurb: 'Symptoms, causes and fixes',
+    group: 'reference',
+    symbol: DiagnoseSymbol,
+    subtitle: 'Work from a symptom to its likely causes for drains, toilets, water heaters, pressure and noise.',
+    keywords: 'troubleshoot diagnose clog slow drain running toilet no hot water low pressure water hammer smell',
+  },
+  {
     id: 'questions',
     label: 'Study Questions',
     blurb: 'Practice quiz by experience level',
@@ -171,6 +212,15 @@ export const PLUMBING_TOOLS = [
     symbol: HardHatSymbol,
     subtitle: 'The hazards that hurt plumbers most often, and the controls that prevent them.',
     keywords: 'confined space sewer gas h2s trench hot work torch legionella scald lead asbestos ppe',
+  },
+  {
+    id: 'emergency',
+    label: 'Emergency Response',
+    blurb: 'Gas leaks, floods, burns',
+    group: 'safety',
+    symbol: SirenSymbol,
+    subtitle: 'What to do first when a gas leak, burst pipe, sewage backup, burn or confined-space emergency happens.',
+    keywords: 'emergency gas leak burst pipe flood sewage backup burn scald first aid rescue 911 shutoff',
   },
 ] as const satisfies readonly PlumbingToolMeta[]
 

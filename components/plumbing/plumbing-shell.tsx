@@ -22,6 +22,9 @@ import { CodeConcepts } from './tools/code-concepts'
 import { PlumbingQuestions } from './tools/plumbing-questions'
 import { CareerPath } from './tools/career-path'
 import { PlumbingSafety } from './tools/plumbing-safety'
+import { Backflow } from './tools/backflow'
+import { TradeTools } from './tools/trade-tools'
+import { JoiningMethods } from './tools/joining-methods'
 
 const COMPONENTS: Record<PlumbingToolId, () => React.ReactNode> = {
   flow: FlowVelocity,
@@ -33,6 +36,9 @@ const COMPONENTS: Record<PlumbingToolId, () => React.ReactNode> = {
   pipe: PipeReference,
   fittings: FittingsGuide,
   code: CodeConcepts,
+  backflow: Backflow,
+  tools: TradeTools,
+  joining: JoiningMethods,
   questions: PlumbingQuestions,
   career: CareerPath,
   safety: PlumbingSafety,

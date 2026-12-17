@@ -26,11 +26,29 @@ export const PlumbingSearch = forwardRef<
     },
   }))
 
-  const results = useMemo(() => {
+  const grouped = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return [...PLUMBING_TOOLS]
-    return PLUMBING_TOOLS.filter((t) => `${t.label} ${t.blurb} ${t.keywords}`.toLowerCase().includes(q))
+    const score = (t: (typeof PLUMBING_TOOLS)[number]) => {
+      const label = t.label.toLowerCase()
+      if (label.startsWith(q)) return 3
+      if (label.includes(q)) return 2
+      if (t.blurb.toLowerCase().includes(q)) return 1
+      return `${t.keywords}`.toLowerCase().includes(q) ? 0 : -1
+    }
+    const ranked = q
+      ? PLUMBING_TOOLS.map((t) => ({ t, s: score(t) }))
+          .filter((r) => r.s >= 0)
+          .sort((a, b) => b.s - a.s)
+          .map((r) => r.t)
+      : [...PLUMBING_TOOLS]
+    const groupOrder = [...new Set(ranked.map((t) => t.group))]
+    return groupOrder
+      .map((id) => PLUMBING_GROUPS.find((g) => g.id === id))
+      .filter((g): g is (typeof PLUMBING_GROUPS)[number] => Boolean(g))
+      .map((g) => ({ ...g, tools: ranked.filter((t) => t.group === g.id) }))
   }, [query])
+
+  const results = useMemo(() => grouped.flatMap((g) => g.tools), [grouped])
 
   function choose(id: PlumbingToolId) {
     closeDialog(dialogRef.current)
@@ -51,10 +69,6 @@ export const PlumbingSearch = forwardRef<
       if (hit) choose(hit.id)
     }
   }
-
-  const grouped = PLUMBING_GROUPS.map((g) => ({ ...g, tools: results.filter((t) => t.group === g.id) })).filter(
-    (g) => g.tools.length > 0,
-  )
 
   return (
     <dialog

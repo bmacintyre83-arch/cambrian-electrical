@@ -130,6 +130,36 @@ export function SelectField({
   )
 }
 
+export function Photo({ src, alt, caption, className }: { src: string; alt: string; caption?: string; className?: string }) {
+  return (
+    <figure className={cn('flex flex-col gap-2', className)}>
+      <div className="overflow-hidden rounded-lg border bg-muted">
+        {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized static WebP, works offline in the packaged app */}
+        <img src={src} alt={alt} width={960} height={720} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+      </div>
+      {caption && <figcaption className="text-xs leading-relaxed text-muted-foreground">{caption}</figcaption>}
+    </figure>
+  )
+}
+
+export function Steps({ items }: { items: string[] }) {
+  return (
+    <ol className="flex flex-col gap-2">
+      {items.map((s, i) => (
+        <li key={s} className="flex gap-3 text-sm leading-relaxed">
+          <span
+            aria-hidden="true"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-[11px] font-medium text-primary-foreground"
+          >
+            {i + 1}
+          </span>
+          <span className="text-pretty">{s}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function InfoCard({ title, children, tag }: { title: string; children: ReactNode; tag?: string }) {
   return (
     <div className="flex flex-col gap-2 rounded-lg border bg-background p-4">

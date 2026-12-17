@@ -28,13 +28,13 @@ const noopSubscribe = () => () => {}
 function electricalKitHref() {
   const host = window.location.hostname.toLowerCase()
   const onLiveDomain = host === ROOT_DOMAIN || host.endsWith(`.${ROOT_DOMAIN}`)
-  return onLiveDomain ? kitUrl(ELECTRICAL_KIT.slug) : `/${ELECTRICAL_KIT.slug}`
+  return `${onLiveDomain ? kitUrl(ELECTRICAL_KIT.slug) : `/${ELECTRICAL_KIT.slug}`}#electrical`
 }
 
 export function TradeKitShell({ slug }: { slug: string }) {
   const kit = getTradeKit(slug)
   const hash = useSyncExternalStore(subscribeToHash, readHash, () => '')
-  const electricalHref = useSyncExternalStore(noopSubscribe, electricalKitHref, () => `/${ELECTRICAL_KIT.slug}`)
+  const electricalHref = useSyncExternalStore(noopSubscribe, electricalKitHref, () => `/${ELECTRICAL_KIT.slug}#electrical`)
   const searchRef = useRef<KitSearchHandle>(null)
 
   const navigate = useCallback((id: string) => {

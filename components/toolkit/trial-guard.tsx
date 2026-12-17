@@ -277,17 +277,24 @@ export function LockedTool({ id }: { id: ToolId }) {
   )
 }
 
-// The top of each tool, shown as a non-interactive sample in the browser preview.
-export function ToolPreview({ children }: { children: ReactNode }) {
+// A picture of the top of each tool, so the browser preview never loads the paid tool itself.
+export function ToolPreview({ id }: { id: ToolId }) {
+  const tool = getTool(id)
   return (
-    <div className="relative">
-      <div inert aria-hidden="true" className="max-h-96 select-none overflow-hidden">
-        {children}
-      </div>
+    <figure className="relative overflow-hidden">
+      <Image
+        src={`/previews/${id}.png`}
+        width={1872}
+        height={720}
+        alt={`Preview of ${tool.label} in the full app`}
+        className="h-auto w-full select-none"
+        draggable={false}
+        priority
+      />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-background"
       />
-    </div>
+    </figure>
   )
 }

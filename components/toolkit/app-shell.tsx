@@ -4,25 +4,10 @@ import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } 
 import { ArrowLeft, ArrowRight, ArrowUp, Search } from 'lucide-react'
 import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
 import { StudbudMark } from '@/components/brand/studbud-logo'
+import dynamic from 'next/dynamic'
 import { MobileTabBar } from './mobile-tab-bar'
-import { AutocadElectrical } from './autocad-electrical'
-import { Habits } from './habits'
-import { ElectricalSafety } from './electrical-safety'
-import { ElectricalMath } from './electrical-math'
-import { StudyQuestions } from './study-questions'
-import { TextbookGuide } from './textbook-guide'
-import { ResidentialWiring } from './residential-wiring'
-import { ConduitBending } from './conduit-bending'
-import { CecReference } from './cec-reference'
-import { NecReference } from './nec-reference'
-import { OhmsLaw } from './ohms-law'
-import { ResistorCode } from './resistor-code'
-import { SeriesParallel } from './series-parallel'
-import { AcCircuits } from './ac-circuits'
-import { FormulaSheet } from './formula-sheet'
 import { OfflineSupport } from './install-app'
 import { SettingsMenu } from './settings-menu'
-import { SymbolsReference } from './symbols-reference'
 import { ToolNav, toolHref } from './tool-nav'
 import { ToolSearch, type ToolSearchHandle } from './tool-search'
 import { MobileSectionBar, useSectionNav } from './section-tabs'
@@ -31,22 +16,25 @@ import { TOOL_GROUPS, TOOLS, getTool, type ToolId } from '@/lib/tools'
 import { LIABILITY_NOTICE } from '@/lib/legal'
 import { UsageAgreement } from '@/components/usage-agreement'
 
-const COMPONENTS: Record<Exclude<ToolId, 'textbook'>, () => React.ReactNode> = {
-  ohms: OhmsLaw,
-  math: ElectricalMath,
-  resistor: ResistorCode,
-  networks: SeriesParallel,
-  ac: AcCircuits,
-  residential: ResidentialWiring,
-  conduit: ConduitBending,
-  cec: CecReference,
-  nec: NecReference,
-  formulas: FormulaSheet,
-  symbols: SymbolsReference,
-  autocad: AutocadElectrical,
-  questions: StudyQuestions,
-  habits: Habits,
-  safety: ElectricalSafety,
+// Loaded on demand so the browser preview never downloads the paid tools.
+const TextbookGuide = dynamic(() => import('./textbook-guide').then((m) => m.TextbookGuide))
+
+const COMPONENTS: Record<Exclude<ToolId, 'textbook'>, React.ComponentType> = {
+  ohms: dynamic(() => import('./ohms-law').then((m) => m.OhmsLaw)),
+  math: dynamic(() => import('./electrical-math').then((m) => m.ElectricalMath)),
+  resistor: dynamic(() => import('./resistor-code').then((m) => m.ResistorCode)),
+  networks: dynamic(() => import('./series-parallel').then((m) => m.SeriesParallel)),
+  ac: dynamic(() => import('./ac-circuits').then((m) => m.AcCircuits)),
+  residential: dynamic(() => import('./residential-wiring').then((m) => m.ResidentialWiring)),
+  conduit: dynamic(() => import('./conduit-bending').then((m) => m.ConduitBending)),
+  cec: dynamic(() => import('./cec-reference').then((m) => m.CecReference)),
+  nec: dynamic(() => import('./nec-reference').then((m) => m.NecReference)),
+  formulas: dynamic(() => import('./formula-sheet').then((m) => m.FormulaSheet)),
+  symbols: dynamic(() => import('./symbols-reference').then((m) => m.SymbolsReference)),
+  autocad: dynamic(() => import('./autocad-electrical').then((m) => m.AutocadElectrical)),
+  questions: dynamic(() => import('./study-questions').then((m) => m.StudyQuestions)),
+  habits: dynamic(() => import('./habits').then((m) => m.Habits)),
+  safety: dynamic(() => import('./electrical-safety').then((m) => m.ElectricalSafety)),
 }
 
 function subscribeToHash(callback: () => void) {
@@ -235,20 +223,17 @@ export function AppShell() {
 function ActiveTool({ id, onOpenTool }: { id: ToolId; onOpenTool: (id: ToolId) => void }) {
   const edition = useEdition()
   if (edition.status === 'checking') return null
-  let content: ReactNode
-  if (id === 'textbook') {
-    content = <TextbookGuide onOpenTool={onOpenTool} />
-  } else {
-    const Component = COMPONENTS[id]
-    content = <Component />
+  if (edition.isLocked(id)) {
+    return (
+      <div className="flex flex-col gap-6">
+        <ToolPreview id={id} />
+        <LockedTool id={id} />
+      </div>
+    )
   }
-  if (!edition.isLocked(id)) return content
-  return (
-    <div className="flex flex-col gap-6">
-      <ToolPreview>{content}</ToolPreview>
-      <LockedTool id={id} />
-    </div>
-  )
+  if (id === 'textbook') return <TextbookGuide onOpenTool={onOpenTool} />
+  const Component = COMPONENTS[id]
+  return <Component />
 }
 
 function PagerLink({ tool, direction }: { tool: (typeof TOOLS)[number]; direction: 'prev' | 'next' }) {

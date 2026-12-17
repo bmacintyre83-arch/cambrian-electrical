@@ -19,7 +19,7 @@ export function HomeMoreKits({ id, intro = DEFAULT_INTRO }: { id?: string; intro
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {UPCOMING_KITS.map((kit) => (
-            <li key={kit.name} className="flex flex-col gap-4 rounded-lg border border-border bg-card p-5">
+            <li key={kit.name} className="relative flex flex-col gap-4 rounded-lg border border-border bg-card p-5 transition-colors focus-within:border-primary hover:border-primary">
               <div className="flex items-start justify-between gap-3">
                 <Image src={kit.icon || '/placeholder.svg'} alt="" title={kit.name} width={56} height={56} className="size-14 rounded-2xl" />
                 <span
@@ -34,7 +34,11 @@ export function HomeMoreKits({ id, intro = DEFAULT_INTRO }: { id?: string; intro
                 </span>
               </div>
               <div className="flex flex-col gap-1.5">
-                <h3 className="text-lg font-semibold">{kit.name}</h3>
+                <h3 className="text-lg font-semibold">
+                  <a href={`/trades/${kit.slug}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
+                    {kit.name}
+                  </a>
+                </h3>
                 <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{kit.body}</p>
               </div>
             </li>

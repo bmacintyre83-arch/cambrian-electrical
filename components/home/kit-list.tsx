@@ -56,16 +56,12 @@ export function KitList({
 
         return (
           <li key={kit.slug} className="border-b border-hero-foreground/10 last:border-b-0">
-            {kit.status === 'available' ? (
-              <a
-                href={availableHref}
-                className="flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                {row}
-              </a>
-            ) : (
-              <div className="flex items-center gap-3 py-2">{row}</div>
-            )}
+            <a
+              href={kit.status === 'available' ? availableHref : `/trades/${kit.slug}`}
+              className="flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {row}
+            </a>
           </li>
         )
       })}

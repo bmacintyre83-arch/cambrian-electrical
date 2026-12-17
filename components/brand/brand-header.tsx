@@ -15,7 +15,7 @@ export function BrandHeader() {
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1 md:gap-2">
           <a
-            href="#kits"
+            href="/#kits"
             className="hidden rounded-md px-3 py-2 text-sm font-medium text-hero-muted transition-colors hover:text-hero-foreground focus-visible:outline-2 focus-visible:outline-accent sm:inline-flex"
           >
             Kits

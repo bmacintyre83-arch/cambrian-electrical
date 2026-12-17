@@ -747,7 +747,7 @@ export const TRADE_CALCS: Record<string, TradeCalc> = {
         { label: 'Formula', value: 'T = K × D × F' },
       ]
     },
-    notes: ['Use the equipment manufacturer torque when given. Lubricated values over-stress bolts if applied to dry threads.'],
+    notes: ['Use the equipment manufacturer torque when given. Dry torque values can over-stress bolts if applied to lubricated threads.'],
   },
 
   'millwright:rigging': {

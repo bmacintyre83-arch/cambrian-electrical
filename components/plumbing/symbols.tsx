@@ -130,3 +130,31 @@ export function HardHatSymbol(props: SymbolProps) {
     </Svg>
   )
 }
+
+export function WrenchSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M14.5 4.5a4 4 0 0 0 5 5L11 18a2.1 2.1 0 0 1-3-3z" />
+      <path d="M14.5 4.5 17 7" />
+    </Svg>
+  )
+}
+
+export function JointSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2 10h7M2 14h7M15 10h7M15 14h7" />
+      <path d="M9 7h6v10H9z" />
+    </Svg>
+  )
+}
+
+export function BackflowSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M2 12h20" />
+      <path d="M8 8v8l5-4zM14 8v8l5-4z" />
+      <path d="M11 16v4" />
+    </Svg>
+  )
+}

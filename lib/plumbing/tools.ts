@@ -11,6 +11,9 @@ import {
   QuizSymbol,
   SlopeSymbol,
   WyeSymbol,
+  WrenchSymbol,
+  JointSymbol,
+  BackflowSymbol,
   type PlumbingSymbol,
 } from '@/components/plumbing/symbols'
 
@@ -114,6 +117,33 @@ export const PLUMBING_TOOLS = [
     symbol: CodeBookSymbol,
     subtitle: 'The ideas every plumbing code is built on: traps, venting, cleanouts, backflow and testing.',
     keywords: 'national plumbing code canada npc ipc upc obc trap vent cleanout backflow test',
+  },
+  {
+    id: 'backflow',
+    label: 'Backflow Prevention',
+    blurb: 'Air gaps, RP and vacuum breakers',
+    group: 'reference',
+    symbol: BackflowSymbol,
+    subtitle: 'How backflow happens, which device protects each hazard, and how an RP assembly works.',
+    keywords: 'backflow cross connection rp rpz double check vacuum breaker air gap back siphonage potable',
+  },
+  {
+    id: 'tools',
+    label: 'Trade Tools',
+    blurb: 'Wrenches, cutters, PEX and press',
+    group: 'reference',
+    symbol: WrenchSymbol,
+    subtitle: 'The tools in a plumber’s kit, what each one is for, and how to use it well.',
+    keywords: 'pipe wrench tubing cutter reamer torch pex crimp press tool auger snake test gauge basin wrench',
+  },
+  {
+    id: 'joining',
+    label: 'Joining Methods',
+    blurb: 'Solder, solvent, PEX, press, thread',
+    group: 'reference',
+    symbol: JointSymbol,
+    subtitle: 'Step-by-step joints for copper, plastic, PEX and steel, with what a good one looks like.',
+    keywords: 'solder sweat flux solvent weld primer cement pex crimp cinch press fitting thread tape dope',
   },
   {
     id: 'questions',

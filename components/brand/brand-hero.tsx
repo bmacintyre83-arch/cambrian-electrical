@@ -40,7 +40,7 @@ export function BrandHero({ links }: { links: StoreLink[] }) {
               </a>
               {' is available now'}
             </p>
-            <StoreBadges links={links} captionClassName="text-hero-muted" />
+            <StoreBadges links={links} captionClassName="text-hero-muted" eager />
             <a
               href={ELECTRICAL_KIT_HREF}
               className="inline-flex w-fit items-center gap-2 text-sm font-medium text-accent underline underline-offset-4 hover:text-hero-foreground"

@@ -69,7 +69,7 @@ export function KitPageHero({
               <span className="font-semibold text-hero-foreground">{kit.name}</span>
               {kit.status === 'coming-soon' ? ' is coming soon to' : ' is planned for'}
             </p>
-            <StoreBadges links={links} captionClassName="text-hero-muted" />
+            <StoreBadges links={links} captionClassName="text-hero-muted" eager />
             {previewHref ? (
               <a
                 href={previewHref}

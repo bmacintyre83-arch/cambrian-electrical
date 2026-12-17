@@ -2,7 +2,7 @@ import Image from 'next/image'
 import type { StoreLink } from '@/lib/store-links'
 import { cn } from '@/lib/utils'
 
-function Badge({ link }: { link: StoreLink }) {
+function Badge({ link, eager }: { link: StoreLink; eager?: boolean }) {
   // The Google Play artwork ships with built-in clear space, so it is drawn larger
   // and pulled in to sit at the same visual height as the Microsoft badge.
   const isPlay = link.id === 'google-play'
@@ -13,6 +13,7 @@ function Badge({ link }: { link: StoreLink }) {
       width={link.badge.width}
       height={link.badge.height}
       unoptimized
+      loading={eager ? 'eager' : 'lazy'}
       className={cn('w-auto', isPlay ? '-mx-3 -my-3 h-[72px]' : 'h-12')}
     />
   )
@@ -22,10 +23,13 @@ export function StoreBadges({
   links,
   className,
   captionClassName = 'text-muted-foreground',
+  eager = false,
 }: {
   links: StoreLink[]
   className?: string
   captionClassName?: string
+  /** Load immediately; set for badges shown above the fold. */
+  eager?: boolean
 }) {
   return (
     <ul className={cn('flex flex-wrap items-start gap-x-4 gap-y-5', className)}>
@@ -38,13 +42,13 @@ export function StoreBadges({
               rel="noopener noreferrer"
               className="rounded-lg outline-offset-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <Badge link={link} />
+              <Badge link={link} eager={eager} />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
             <div className="flex flex-col items-start gap-2" aria-label={`${link.store}: coming soon`} role="group">
               <div className="opacity-40 grayscale" aria-hidden="true">
-                <Badge link={link} />
+                <Badge link={link} eager={eager} />
               </div>
             </div>
           )}

@@ -19,13 +19,13 @@ export function BrandHeader() {
           </a>
           <Link
             href="/support"
-            className="inline-flex rounded-md px-3 py-2 text-sm font-medium text-hero-muted transition-colors hover:text-hero-foreground focus-visible:outline-2 focus-visible:outline-accent"
+            className="hidden rounded-md px-2 py-2 text-sm font-medium min-[380px]:inline-flex sm:px-3 text-hero-muted transition-colors hover:text-hero-foreground focus-visible:outline-2 focus-visible:outline-accent"
           >
             Support
           </Link>
           <a
             href={ELECTRICAL_KIT_HREF}
-            className="ml-1 inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground"
+            className="ml-1 inline-flex shrink-0 whitespace-nowrap rounded-lg bg-accent px-3 py-2 text-sm sm:px-4 font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground"
           >
             Electrical Kit™
           </a>

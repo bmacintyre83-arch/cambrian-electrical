@@ -4,7 +4,7 @@ import { DataTable, InfoCard, Note } from '../ui'
 function TrapDiagram() {
   return (
     <figure className="flex flex-col gap-2">
-      <svg viewBox="0 0 320 200" role="img" aria-labelledby="trap-title" className="w-full rounded-lg border bg-background text-foreground">
+      <svg viewBox="-40 0 340 180" role="img" aria-labelledby="trap-title" className="w-full rounded-lg border bg-background text-foreground">
         <title id="trap-title">P-trap with the weir, trap seal depth, trap arm and vent connection labelled</title>
         <path d="M40 20v90a40 40 0 0 0 80 0V90h150" fill="none" stroke="currentColor" strokeWidth="14" strokeLinejoin="round" opacity="0.15" />
         <path d="M40 20v90a40 40 0 0 0 80 0V90h150" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -14,8 +14,8 @@ function TrapDiagram() {
         <path d="M120 90H40" stroke="currentColor" strokeDasharray="3 3" />
         <path d="M120 120H40" stroke="currentColor" strokeDasharray="3 3" />
         <path d="M24 90v30M20 94l4-4 4 4M20 116l4 4 4-4" stroke="var(--accent)" strokeWidth="2" fill="none" />
-        <text x="4" y="140" fontSize="10" fill="currentColor">Trap seal</text>
-        <text x="4" y="152" fontSize="10" fill="currentColor">2 to 4 in</text>
+  <text x="16" y="103" fontSize="10" textAnchor="end" fill="currentColor">Trap seal</text>
+  <text x="16" y="115" fontSize="10" textAnchor="end" fill="currentColor">2 to 4 in</text>
         <text x="126" y="84" fontSize="10" fill="currentColor">Weir</text>
         <text x="156" y="80" fontSize="10" fill="currentColor">Drop</text>
         <text x="150" y="110" fontSize="10" fill="currentColor">Trap arm, sloped to vent</text>

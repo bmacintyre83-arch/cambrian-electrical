@@ -25,6 +25,11 @@ import { PlumbingSafety } from './tools/plumbing-safety'
 import { Backflow } from './tools/backflow'
 import { TradeTools } from './tools/trade-tools'
 import { JoiningMethods } from './tools/joining-methods'
+import { GasSizing } from './tools/gas-sizing'
+import { TrapsVenting } from './tools/traps-venting'
+import { RoughIn } from './tools/rough-in'
+import { Troubleshooting } from './tools/troubleshooting'
+import { EmergencyResponse } from './tools/emergency-response'
 
 const COMPONENTS: Record<PlumbingToolId, () => React.ReactNode> = {
   flow: FlowVelocity,
@@ -42,6 +47,11 @@ const COMPONENTS: Record<PlumbingToolId, () => React.ReactNode> = {
   questions: PlumbingQuestions,
   career: CareerPath,
   safety: PlumbingSafety,
+  gas: GasSizing,
+  traps: TrapsVenting,
+  roughin: RoughIn,
+  troubleshoot: Troubleshooting,
+  emergency: EmergencyResponse,
 }
 
 function subscribeToHash(callback: () => void) {

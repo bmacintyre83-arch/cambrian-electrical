@@ -158,3 +158,48 @@ export function BackflowSymbol(props: SymbolProps) {
     </Svg>
   )
 }
+
+export function TrapSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M5 2v10a4 4 0 0 0 8 0v-2h9" />
+      <path d="M18 10V3" />
+    </Svg>
+  )
+}
+
+export function RoughInSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M3 21h18M5 21V3" />
+      <path d="M5 7h3M5 11h2M5 15h3" />
+      <circle cx="15" cy="13" r="3" />
+    </Svg>
+  )
+}
+
+export function FlameSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M12 22a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6z" />
+    </Svg>
+  )
+}
+
+export function SirenSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 18v-6a6 6 0 0 1 12 0v6" />
+      <path d="M4 21h16v-3H4zM12 2v2M4.5 5.5l1.4 1.4M19.5 5.5l-1.4 1.4" />
+    </Svg>
+  )
+}
+
+export function DiagnoseSymbol(props: SymbolProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M15 15l6 6M7.5 10h5M10 7.5v5" />
+    </Svg>
+  )
+}

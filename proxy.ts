@@ -49,7 +49,9 @@ function hiddenKitResponse() {
   })
 }
 
+// The apex homepage is the STUDBUD Apps brand site; each kit subdomain opens its own kit.
 function kitHome(kit: string) {
+  if (kit === ELECTRICAL_KIT.slug) return '/electrical'
   return kit === 'plumbing' ? '/plumbing' : `/kits/${kit}`
 }
 
@@ -85,7 +87,7 @@ export function proxy(request: NextRequest) {
   if (isPlumbingPath(pathname) && !plumbingKitLive) return hiddenKitResponse()
   if (isInDevelopmentKitPath(pathname) && !inDevelopmentKitsVisible) return hiddenKitResponse()
 
-  if (kit && isOtherKit && pathname === '/') {
+  if (kit && pathname === '/') {
     return NextResponse.rewrite(new URL(kitHome(kit), request.url), { request: { headers: requestHeaders } })
   }
   return NextResponse.next({ request: { headers: requestHeaders } })

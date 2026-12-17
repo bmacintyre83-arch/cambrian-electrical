@@ -10,7 +10,15 @@ const TILE_LABEL: Record<Kit['status'], string> = { available: 'Available', 'com
 
 const ALL_KITS: Kit[] = [ELECTRICAL_KIT, ...UPCOMING_KITS]
 
-export function KitGrid({ className }: { className?: string }) {
+export function KitGrid({
+  className,
+  liveHref = '#electrical',
+  featureLive = true,
+}: {
+  className?: string
+  liveHref?: string
+  featureLive?: boolean
+}) {
   const kits = GRID_ORDER.map((slug) => ALL_KITS.find((kit) => kit.slug === slug)).filter((kit): kit is Kit =>
     Boolean(kit),
   )
@@ -18,7 +26,7 @@ export function KitGrid({ className }: { className?: string }) {
   return (
     <ul aria-label="STUDBUD Apps trade kits" className={cn('grid grid-cols-3 gap-3 sm:gap-4', className)}>
       {kits.map((kit, index) => {
-        const live = kit.slug === ELECTRICAL_KIT.slug
+        const live = featureLive && kit.slug === ELECTRICAL_KIT.slug
         const tile = (
           <>
             <Image
@@ -36,7 +44,8 @@ export function KitGrid({ className }: { className?: string }) {
             <span
               className={cn(
                 'absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-t-md px-2 pb-1 pt-0.5 font-mono text-[10px] font-medium uppercase tracking-wider',
-                kit.status === 'available' && 'bg-accent text-accent-foreground',
+                kit.status === 'available' && featureLive && 'bg-accent text-accent-foreground',
+                kit.status === 'available' && !featureLive && 'sr-only',
                 kit.status === 'coming-soon' && 'bg-hero-foreground text-hero',
                 kit.status === 'planned' && 'sr-only',
               )}
@@ -67,7 +76,7 @@ export function KitGrid({ className }: { className?: string }) {
             </span>
             {live ? (
               <a
-                href="#electrical"
+                href={liveHref}
                 className="relative block overflow-hidden rounded-2xl shadow-xl shadow-hero/60 outline outline-4 outline-offset-[3px] outline-accent transition-transform hover:-translate-y-1 focus-visible:outline-hero-foreground sm:rounded-3xl"
               >
                 {tile}

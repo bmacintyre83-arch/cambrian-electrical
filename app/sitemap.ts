@@ -4,7 +4,7 @@ import { SITE_URL } from '@/lib/site'
 const PAGES: { path: string; priority: number; changeFrequency: 'weekly' | 'monthly' | 'yearly' }[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/app', priority: 0.9, changeFrequency: 'weekly' },
-  { path: '/studbuddapps', priority: 0.5, changeFrequency: 'monthly' },
+  { path: '/electrical', priority: 0.9, changeFrequency: 'weekly' },
   { path: '/support', priority: 0.4, changeFrequency: 'monthly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/terms', priority: 0.2, changeFrequency: 'yearly' },

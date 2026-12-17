@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ELECTRICAL_KIT_HREF } from '@/components/brand/brand-featured-kit'
 import { StudbudLogo } from '@/components/brand/studbud-logo'
 
 export function BrandHeader() {
@@ -25,6 +26,12 @@ export function BrandHeader() {
           >
             Support
           </Link>
+          <a
+            href={ELECTRICAL_KIT_HREF}
+            className="ml-1 inline-flex rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hero-foreground"
+          >
+            Electrical Kit™
+          </a>
         </nav>
       </div>
     </header>

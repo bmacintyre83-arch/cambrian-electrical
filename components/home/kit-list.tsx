@@ -23,7 +23,13 @@ function StatusPill({ status }: { status: KitStatus }) {
   )
 }
 
-export function KitList({ className }: { className?: string }) {
+export function KitList({
+  className,
+  availableHref = '#electrical',
+}: {
+  className?: string
+  availableHref?: string
+}) {
   return (
     <ul aria-label="All kits and their status" className={cn('flex flex-col', className)}>
       {KITS.map((kit) => {
@@ -52,7 +58,7 @@ export function KitList({ className }: { className?: string }) {
           <li key={kit.slug} className="border-b border-hero-foreground/10 last:border-b-0">
             {kit.status === 'available' ? (
               <a
-                href="#electrical"
+                href={availableHref}
                 className="flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {row}

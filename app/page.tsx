@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
+import { BrandFeaturedKit } from '@/components/brand/brand-featured-kit'
 import { BrandHeader } from '@/components/brand/brand-header'
 import { BrandHero } from '@/components/brand/brand-hero'
 import { HomeFooter } from '@/components/home/home-chrome'
 import { HomeMoreKits } from '@/components/home/home-more-kits'
 import { SITE_URL } from '@/lib/site'
+import { getStoreLinks } from '@/lib/store-links'
 import { REMEMBER_STORE_LAUNCH } from '@/lib/store-launch'
 
 const TITLE = 'STUDBUD Apps · Offline toolkits for the trades'
@@ -37,13 +39,15 @@ const STRUCTURED_DATA = JSON.stringify({
 }).replace(/</g, '\\u003c')
 
 export default function BrandHomePage() {
+  const links = getStoreLinks()
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: OPEN_INSTALLED_APP }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }} />
       <BrandHeader />
       <main className="flex flex-col">
-        <BrandHero />
+        <BrandHero links={links} />
+        <BrandFeaturedKit links={links} />
         <HomeMoreKits id="kits" intro={KITS_INTRO} />
       </main>
       <HomeFooter />

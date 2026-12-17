@@ -7,7 +7,7 @@ import { formatNumber, parseNumber } from '@/lib/plumbing/format'
 import { DataTable, Note } from '../ui'
 
 const FIXTURES = [
-  { id: 'wc', name: 'Water closet (1.6 gpf, tank)', dfu: '4' },
+  { id: 'wc', name: 'Water closet (1.6 gpf, tank)', dfu: '3' },
   { id: 'lav', name: 'Lavatory', dfu: '1' },
   { id: 'tub', name: 'Bathtub or tub/shower', dfu: '2' },
   { id: 'shower', name: 'Shower', dfu: '2' },
@@ -16,7 +16,7 @@ const FIXTURES = [
   { id: 'washer', name: 'Clothes washer standpipe', dfu: '2' },
   { id: 'laundry', name: 'Laundry tray', dfu: '2' },
   { id: 'floor', name: 'Floor drain', dfu: '2' },
-  { id: 'bar', name: 'Bar sink', dfu: '1' },
+  { id: 'bar', name: 'Bar sink', dfu: '2' },
 ]
 
 const BRANCH_LIMITS = [
@@ -50,8 +50,8 @@ export function FixtureUnits() {
             const count = counts[f.id] ?? 0
             return (
               <li key={f.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-                <span className="min-w-0 flex-1 text-sm font-medium">{f.name}</span>
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <span className="min-w-0 basis-full text-sm font-medium sm:flex-1 sm:basis-auto">{f.name}</span>
+                <label className="flex items-center gap-2 text-xs text-muted-foreground max-sm:mr-auto">
                   <span>DFU</span>
                   <input
                     inputMode="decimal"

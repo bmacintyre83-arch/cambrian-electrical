@@ -609,8 +609,8 @@ export const TRADE_CALCS: Record<string, TradeCalc> = {
     compute: ({ length, width, spacing, cover, size }) => {
       const runL = length - (2 * cover) / 12
       const runW = width - (2 * cover) / 12
-      const barsAlongL = Math.floor((runW * 12) / spacing) + 1
-      const barsAlongW = Math.floor((runL * 12) / spacing) + 1
+      const barsAlongL = Math.ceil((runW * 12) / spacing) + 1
+      const barsAlongW = Math.ceil((runL * 12) / spacing) + 1
       const lap = (40 * size) / 8 / 12
       const lapsPer = (len: number) => Math.max(Math.ceil(len / 20) - 1, 0)
       const total = barsAlongL * (runL + lapsPer(runL) * lap) + barsAlongW * (runW + lapsPer(runW) * lap)

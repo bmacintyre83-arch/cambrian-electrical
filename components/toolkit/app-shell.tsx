@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, Search } from 'lucide-react'
 import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
 import { StudbudMark } from '@/components/brand/studbud-logo'
@@ -26,7 +26,7 @@ import { SymbolsReference } from './symbols-reference'
 import { ToolNav, toolHref } from './tool-nav'
 import { ToolSearch, type ToolSearchHandle } from './tool-search'
 import { MobileSectionBar, useSectionNav } from './section-tabs'
-import { LockedTool, useEdition } from './trial-guard'
+import { LockedTool, ToolPreview, useEdition } from './trial-guard'
 import { TOOL_GROUPS, TOOLS, getTool, type ToolId } from '@/lib/tools'
 import { LIABILITY_NOTICE } from '@/lib/legal'
 import { UsageAgreement } from '@/components/usage-agreement'
@@ -63,7 +63,10 @@ export function AppShell() {
   const tool = getTool(hash)
   const searchRef = useRef<ToolSearchHandle>(null)
   const toolRef = useRef<HTMLDivElement>(null)
-  const sectionNav = useSectionNav(tool.id, toolRef)
+  const edition = useEdition()
+  const allSections = useSectionNav(tool.id, toolRef)
+  // Preview tools are clipped, so their section links would point at hidden content.
+  const sectionNav = edition.status === 'full' ? allSections : undefined
 
   const navigate = useCallback((id: ToolId) => {
     window.location.hash = toolHref(id)
@@ -170,7 +173,7 @@ export function AppShell() {
             </div>
           </div>
 
-            <MobileSectionBar nav={sectionNav} />
+            {sectionNav && <MobileSectionBar nav={sectionNav} />}
 
             <div ref={toolRef}>
               <ActiveTool id={tool.id} onOpenTool={navigate} />
@@ -232,10 +235,20 @@ export function AppShell() {
 function ActiveTool({ id, onOpenTool }: { id: ToolId; onOpenTool: (id: ToolId) => void }) {
   const edition = useEdition()
   if (edition.status === 'checking') return null
-  if (edition.isLocked(id)) return <LockedTool id={id} />
-  if (id === 'textbook') return <TextbookGuide onOpenTool={onOpenTool} />
-  const Component = COMPONENTS[id]
-  return <Component />
+  let content: ReactNode
+  if (id === 'textbook') {
+    content = <TextbookGuide onOpenTool={onOpenTool} />
+  } else {
+    const Component = COMPONENTS[id]
+    content = <Component />
+  }
+  if (!edition.isLocked(id)) return content
+  return (
+    <div className="flex flex-col gap-6">
+      <ToolPreview>{content}</ToolPreview>
+      <LockedTool id={id} />
+    </div>
+  )
 }
 
 function PagerLink({ tool, direction }: { tool: (typeof TOOLS)[number]; direction: 'prev' | 'next' }) {

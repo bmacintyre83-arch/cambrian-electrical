@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { Check, Lock } from 'lucide-react'
-import { FREE_TOOL_IDS, TOOL_HIGHLIGHTS, TOTAL_TOOLS, isFreeTool } from '@/lib/edition'
+import { TOOL_HIGHLIGHTS, TOTAL_TOOLS } from '@/lib/edition'
 import { getTool, type ToolId } from '@/lib/tools'
 
 // v2: the v1 flag was also set by copies installed straight from the website.
@@ -146,7 +146,7 @@ export function TrialGuard({
     storeLinks: orderStoreLinks(storeLinks, platform, installed),
     platform,
     installed,
-    isLocked: (id) => status === 'preview' && !isFreeTool(id),
+    isLocked: () => status === 'preview',
   }
 
   return (
@@ -163,13 +163,13 @@ function PreviewBanner() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm md:px-6">
         <p className="leading-relaxed">
           <strong className="font-semibold">Free browser preview:</strong>{' '}
-          {`${FREE_TOOL_IDS.length} of ${TOTAL_TOOLS} tools unlocked.`}
+          {`a sample of all ${TOTAL_TOOLS} tools.`}
         </p>
         <a
           href="#unlock"
           className="rounded-md font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {`Get all ${TOTAL_TOOLS} in the app`}
+          Get the full kit in the app
         </a>
       </div>
     </div>
@@ -225,7 +225,6 @@ export function LockedTool({ id }: { id: ToolId }) {
   const { storeLinks, platform, installed } = useEdition()
   const tool = getTool(id)
   const Symbol = tool.symbol
-  const freeTools = FREE_TOOL_IDS.map(getTool)
 
   return (
     <section
@@ -274,25 +273,21 @@ export function LockedTool({ id }: { id: ToolId }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 border-t bg-background px-6 py-5 md:px-8">
-        <p className="text-sm font-medium">Free to use in your browser</p>
-        <ul className="flex flex-wrap gap-2">
-          {freeTools.map((free) => {
-            const FreeSymbol = free.symbol
-            return (
-              <li key={free.id}>
-                <a
-                  href={`#${free.id}`}
-                  className="flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <FreeSymbol className="size-4 shrink-0 text-primary" />
-                  {free.label}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
     </section>
+  )
+}
+
+// The top of each tool, shown as a non-interactive sample in the browser preview.
+export function ToolPreview({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative">
+      <div inert aria-hidden="true" className="max-h-96 select-none overflow-hidden">
+        {children}
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background"
+      />
+    </div>
   )
 }

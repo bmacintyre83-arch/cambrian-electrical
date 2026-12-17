@@ -6,7 +6,6 @@ import { HomeFooter } from '@/components/home/home-chrome'
 import { HomeMoreKits } from '@/components/home/home-more-kits'
 import { SITE_URL } from '@/lib/site'
 import { getStoreLinks } from '@/lib/store-links'
-import { REMEMBER_STORE_LAUNCH } from '@/lib/store-launch'
 
 const TITLE = 'STUDBUD Apps · Offline toolkits for the trades'
 const DESCRIPTION =
@@ -27,7 +26,7 @@ export const metadata: Metadata = {
 
 // The apex is also the Electrical Kit™ app origin (manifest id /EKIT), so installed
 // copies that land here open straight into the toolkit.
-const OPEN_INSTALLED_APP = `${REMEMBER_STORE_LAUNCH}if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){location.replace('/app'+location.hash)}`
+const OPEN_INSTALLED_APP = `if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){location.replace('/app'+location.hash)}`
 
 const STRUCTURED_DATA = JSON.stringify({
   '@context': 'https://schema.org',

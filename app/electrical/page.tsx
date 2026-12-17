@@ -9,7 +9,6 @@ import { HomeMoreKits } from '@/components/home/home-more-kits'
 import { ELECTRICAL_KIT, kitUrl } from '@/lib/kits'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 import { getStoreLinks } from '@/lib/store-links'
-import { REMEMBER_STORE_LAUNCH } from '@/lib/store-launch'
 
 export const metadata: Metadata = {
   title: 'STUDBUD Apps · Offline toolkits for the trades · Electrical Kit™ available now',
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
 // Installed copies (home screen on iPhone, Play Store app, Windows app) open straight
 // into the toolkit instead of this download page. The store launch referrer is
 // recorded first because the redirect replaces it.
-const OPEN_INSTALLED_APP = `${REMEMBER_STORE_LAUNCH}if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){location.replace('/app'+location.hash)}`
+const OPEN_INSTALLED_APP = `if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){location.replace('/app'+location.hash)}`
 
 function structuredData(links: ReturnType<typeof getStoreLinks>) {
   return JSON.stringify({

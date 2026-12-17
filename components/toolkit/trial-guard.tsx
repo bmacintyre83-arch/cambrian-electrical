@@ -1,14 +1,14 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import Image from 'next/image'
 import { Check, Lock } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { TOOL_HIGHLIGHTS, TOTAL_TOOLS } from '@/lib/edition'
 import { getTool, type ToolId } from '@/lib/tools'
 
-// v2: the v1 flag was also set by copies installed straight from the website.
-const STORE_APP_KEY = 'ekit_store_launch_v2'
-const MICROSOFT_STORE_REFERRER = 'app-info://platform/microsoft-store'
+const PLAY_BILLING = 'https://play.google.com/billing'
+const VERIFY_ENDPOINT = '/api/entitlement/google-play'
 
 export type TrialStoreLink = {
   id: string
@@ -19,72 +19,92 @@ export type TrialStoreLink = {
 
 type EditionStatus = 'checking' | 'full' | 'preview'
 
+type PurchaseState = 'idle' | 'working' | 'failed' | 'unavailable' | 'not-found'
+
 type Edition = {
   status: EditionStatus
   storeLinks: TrialStoreLink[]
   platform: DevicePlatform
   installed: boolean
+  playBilling: boolean
+  purchaseState: PurchaseState
+  buy: () => void
+  restore: () => void
   isLocked: (id: ToolId) => boolean
 }
 
 const EditionContext = createContext<Edition>({
-  status: 'full',
+  status: 'preview',
   storeLinks: [],
   platform: 'other',
   installed: false,
-  isLocked: () => false,
+  playBilling: false,
+  purchaseState: 'idle',
+  buy: () => {},
+  restore: () => {},
+  isLocked: () => true,
 })
 
 export function useEdition() {
   return useContext(EditionContext)
 }
 
-// Paid store copies identify themselves on launch with a referrer a web page
-// cannot set: Google Play's Trusted Web Activity sends android-app://<package>
-// and the Microsoft Store PWA sends app-info://platform/microsoft-store.
-// A copy installed from the browser's own "Install app" menu sends neither,
-// so it stays on the preview.
-function isStoreLaunch(androidPackage: string): boolean {
-  const referrer = document.referrer
-  if (referrer === MICROSOFT_STORE_REFERRER) return true
-  return referrer.replace(/\/$/, '') === `android-app://${androidPackage}`
+type PlayPurchase = { itemId: string; purchaseToken: string }
+type DigitalGoodsService = { listPurchases: () => Promise<PlayPurchase[]> }
+type DigitalGoodsWindow = Window & {
+  getDigitalGoodsService?: (provider: string) => Promise<DigitalGoodsService | null>
 }
 
-function rememberStoreCopy() {
-  try {
-    localStorage.setItem(STORE_APP_KEY, '1')
-  } catch {}
-}
-
-function hasStoreFlag() {
-  try {
-    return localStorage.getItem(STORE_APP_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function readEdition(androidPackage: string): Exclude<EditionStatus, 'checking'> {
-  if (hasStoreFlag()) return 'full'
-  if (isStoreLaunch(androidPackage)) {
-    rememberStoreCopy()
-    return 'full'
-  }
-  return 'preview'
-}
-
-type DigitalGoodsWindow = Window & { getDigitalGoodsService?: (provider: string) => Promise<unknown> }
-
-// Second signal for Windows: Edge only exposes Microsoft Store billing to apps the
-// Store installed, so it still recognises a paid copy whose launch referrer was lost.
-async function isMicrosoftStoreInstall(): Promise<boolean> {
+// Only the Google Play-installed app (a Trusted Web Activity with Play Billing) exposes this.
+async function getPlayBilling(): Promise<DigitalGoodsService | null> {
   const getService = (window as DigitalGoodsWindow).getDigitalGoodsService
-  if (typeof getService !== 'function') return false
+  if (typeof getService !== 'function') return null
   try {
-    return Boolean(await getService.call(window, 'https://store.microsoft.com/billing'))
+    return (await getService.call(window, PLAY_BILLING)) ?? null
   } catch {
-    return false
+    return null
   }
+}
+
+type VerifyResult = 'full' | 'preview' | 'unavailable'
+
+// The server checks the token with Google Play and sets a signed, HttpOnly unlock cookie.
+async function verifyWithServer(purchaseToken: string): Promise<VerifyResult> {
+  try {
+    const response = await fetch(VERIFY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ purchaseToken }),
+      credentials: 'same-origin',
+    })
+    if (response.ok) return 'full'
+    return response.status === 403 ? 'preview' : 'unavailable'
+  } catch {
+    return 'unavailable'
+  }
+}
+
+async function restoreFromPlay(service: DigitalGoodsService, productId: string): Promise<VerifyResult | 'not-found'> {
+  const purchases = await service.listPurchases().catch(() => [] as PlayPurchase[])
+  const owned = purchases.find((purchase) => purchase.itemId === productId)
+  if (!owned) return 'not-found'
+  return verifyWithServer(owned.purchaseToken)
+}
+
+async function buyOnPlay(productId: string): Promise<VerifyResult | 'cancelled'> {
+  const request = new PaymentRequest([{ supportedMethods: PLAY_BILLING, data: { sku: productId } }], {
+    total: { label: 'Total', amount: { currency: 'USD', value: '0' } },
+  })
+  let response: PaymentResponse
+  try {
+    response = await request.show()
+  } catch {
+    return 'cancelled'
+  }
+  const purchaseToken = (response.details as { purchaseToken?: unknown }).purchaseToken
+  const result = typeof purchaseToken === 'string' ? await verifyWithServer(purchaseToken) : 'unavailable'
+  await response.complete(result === 'full' ? 'success' : 'fail').catch(() => {})
+  return result
 }
 
 export type DevicePlatform = 'windows' | 'android' | 'other'
@@ -113,39 +133,76 @@ function orderStoreLinks(links: TrialStoreLink[], platform: DevicePlatform, inst
 export function TrialGuard({
   children,
   storeLinks,
-  androidPackage,
+  entitled,
+  playProductId,
 }: {
   children: ReactNode
   storeLinks: TrialStoreLink[]
-  androidPackage: string
+  entitled: boolean
+  playProductId: string | null
 }) {
-  const [status, setStatus] = useState<EditionStatus>('checking')
+  const [status, setStatus] = useState<EditionStatus>(entitled ? 'full' : 'checking')
   const [platform, setPlatform] = useState<DevicePlatform>('other')
   const [installed, setInstalled] = useState(false)
+  const [playService, setPlayService] = useState<DigitalGoodsService | null>(null)
+  const [purchaseState, setPurchaseState] = useState<PurchaseState>('idle')
 
+  // On every launch inside the Play app, re-check ownership with Google Play so a
+  // refunded purchase locks again and an expired unlock cookie is renewed.
   useEffect(() => {
     setPlatform(detectPlatform())
     setInstalled(matchMedia('(display-mode: standalone)').matches)
-    const initial = readEdition(androidPackage)
-    setStatus(initial)
-    if (initial === 'full') return
 
     let cancelled = false
-    isMicrosoftStoreInstall().then((fromStore) => {
-      if (!fromStore || cancelled) return
-      rememberStoreCopy()
-      setStatus('full')
-    })
+    ;(async () => {
+      const service = playProductId ? await getPlayBilling() : null
+      if (cancelled) return
+      setPlayService(service)
+      if (!service || !playProductId) {
+        if (!entitled) setStatus('preview')
+        return
+      }
+      const result = await restoreFromPlay(service, playProductId)
+      if (cancelled) return
+      if (result === 'full') setStatus('full')
+      else if (result === 'preview' || result === 'not-found') setStatus('preview')
+      else if (!entitled) setStatus('preview')
+    })()
     return () => {
       cancelled = true
     }
-  }, [androidPackage])
+  }, [entitled, playProductId])
+
+  const applyResult = useCallback((result: VerifyResult | 'not-found' | 'cancelled') => {
+    if (result === 'full') {
+      setStatus('full')
+      setPurchaseState('idle')
+    } else if (result === 'cancelled') setPurchaseState('idle')
+    else if (result === 'not-found') setPurchaseState('not-found')
+    else setPurchaseState(result === 'unavailable' ? 'unavailable' : 'failed')
+  }, [])
+
+  const buy = useCallback(() => {
+    if (!playProductId || purchaseState === 'working') return
+    setPurchaseState('working')
+    buyOnPlay(playProductId).then(applyResult)
+  }, [applyResult, playProductId, purchaseState])
+
+  const restore = useCallback(() => {
+    if (!playService || !playProductId || purchaseState === 'working') return
+    setPurchaseState('working')
+    restoreFromPlay(playService, playProductId).then(applyResult)
+  }, [applyResult, playProductId, playService, purchaseState])
 
   const edition: Edition = {
     status,
     storeLinks: orderStoreLinks(storeLinks, platform, installed),
     platform,
     installed,
+    playBilling: Boolean(playService && playProductId),
+    purchaseState,
+    buy,
+    restore,
     isLocked: () => status === 'preview',
   }
 
@@ -202,27 +259,50 @@ function StoreBadges({ storeLinks }: { storeLinks: TrialStoreLink[] }) {
   )
 }
 
-function AlreadyBoughtHelp({ platform }: { platform: DevicePlatform }) {
-  const steps =
-    platform === 'android'
-      ? 'Close Electrical Kit™ completely, then open it again from the icon Google Play installed on your home screen.'
-      : 'Close every Electrical Kit™ window, then open it again from the Start menu or from your Library in the Microsoft Store.'
+const PURCHASE_MESSAGES: Partial<Record<PurchaseState, string>> = {
+  failed: 'Google Play could not confirm that purchase, so the kit is still locked.',
+  unavailable: 'We could not reach the purchase check. Connect to the internet and try again.',
+  'not-found': 'No purchase was found for the Google account signed in to Google Play on this device.',
+}
+
+function PlayUnlock() {
+  const { buy, restore, purchaseState } = useEdition()
+  const working = purchaseState === 'working'
+  const message = PURCHASE_MESSAGES[purchaseState]
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={buy} disabled={working} size="lg">
+          {working ? 'Checking with Google Play…' : 'Unlock the full kit'}
+        </Button>
+        <Button onClick={restore} disabled={working} size="lg" variant="outline">
+          Restore purchase
+        </Button>
+      </div>
+      <p role="status" aria-live="polite" className="text-pretty text-sm leading-relaxed text-muted-foreground">
+        {message ?? 'One in-app purchase through Google Play. Already bought it? Tap Restore purchase.'}
+      </p>
+    </div>
+  )
+}
+
+function WindowsAppHelp() {
   return (
     <div className="flex flex-col gap-1 rounded-lg border bg-background p-4 text-sm leading-relaxed">
-      <p className="font-semibold">Already bought it?</p>
+      <p className="font-semibold">Bought it from the Microsoft Store?</p>
       <p className="text-pretty text-muted-foreground">
-        {`${steps} The full app unlocks on that launch and stays unlocked. Still locked? Contact `}
+        {'Unlocking inside the Windows app is not available yet. Contact '}
         <a href="/support" className="font-medium text-primary underline underline-offset-4">
           support
-        </a>
-        .
+        </a>{' '}
+        and we will sort it out.
       </p>
     </div>
   )
 }
 
 export function LockedTool({ id }: { id: ToolId }) {
-  const { storeLinks, platform, installed } = useEdition()
+  const { storeLinks, platform, installed, playBilling } = useEdition()
   const tool = getTool(id)
   const Symbol = tool.symbol
 
@@ -263,12 +343,14 @@ export function LockedTool({ id }: { id: ToolId }) {
             <p className="text-pretty leading-relaxed text-muted-foreground">
               {`One purchase unlocks all ${TOTAL_TOOLS} tools. Works offline in the classroom, lab or on site, and includes all future updates.`}
             </p>
-            {storeLinks.length > 0 ? (
+            {playBilling ? (
+              <PlayUnlock />
+            ) : storeLinks.length > 0 ? (
               <StoreBadges storeLinks={storeLinks} />
             ) : (
               <p className="text-sm text-muted-foreground">Coming soon to Google Play and the Microsoft Store.</p>
             )}
-            {installed && <AlreadyBoughtHelp platform={platform} />}
+            {installed && platform === 'windows' && <WindowsAppHelp />}
           </div>
         </div>
       </div>

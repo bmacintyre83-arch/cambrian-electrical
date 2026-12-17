@@ -10,6 +10,8 @@ import { TRADE_GROUPS, getTradeKit, getTradeTool, toolHref, type TradeTool } fro
 import { KitNav, KitTabBar } from './kit-nav'
 import { KitSearch, type KitSearchHandle } from './kit-search'
 import { PlannedTool } from './planned-tool'
+import { CalcTool } from './calc-tool'
+import { getTradeCalc } from '@/lib/trade-calcs'
 import { LIABILITY_NOTICE } from '@/lib/legal'
 import { UsageAgreement } from '@/components/usage-agreement'
 
@@ -65,6 +67,7 @@ export function TradeKitShell({ slug }: { slug: string }) {
   const next = index < kit.tools.length - 1 ? kit.tools[index + 1] : null
   const group = TRADE_GROUPS.find((g) => g.id === tool.group)
   const ToolIcon = tool.icon
+  const calc = getTradeCalc(kit.slug, tool.id)
   const year = new Date().getFullYear()
 
   return (
@@ -155,7 +158,7 @@ export function TradeKitShell({ slug }: { slug: string }) {
             </div>
           </div>
 
-          <PlannedTool tool={tool} />
+          {calc ? <CalcTool key={`${kit.slug}:${tool.id}`} calc={calc} /> : <PlannedTool tool={tool} />}
 
           <nav aria-label="Previous and next tool" className="mt-10 grid grid-cols-2 gap-3 border-t pt-6">
             {prev ? <PagerLink tool={prev} direction="prev" /> : <span />}

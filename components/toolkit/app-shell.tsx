@@ -1,52 +1,40 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, Search } from 'lucide-react'
 import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
 import { StudbudMark } from '@/components/brand/studbud-logo'
+import dynamic from 'next/dynamic'
 import { MobileTabBar } from './mobile-tab-bar'
-import { AutocadElectrical } from './autocad-electrical'
-import { Habits } from './habits'
-import { ElectricalSafety } from './electrical-safety'
-import { ElectricalMath } from './electrical-math'
-import { StudyQuestions } from './study-questions'
-import { TextbookGuide } from './textbook-guide'
-import { ResidentialWiring } from './residential-wiring'
-import { ConduitBending } from './conduit-bending'
-import { CecReference } from './cec-reference'
-import { NecReference } from './nec-reference'
-import { OhmsLaw } from './ohms-law'
-import { ResistorCode } from './resistor-code'
-import { SeriesParallel } from './series-parallel'
-import { AcCircuits } from './ac-circuits'
-import { FormulaSheet } from './formula-sheet'
 import { OfflineSupport } from './install-app'
 import { SettingsMenu } from './settings-menu'
-import { SymbolsReference } from './symbols-reference'
 import { ToolNav, toolHref } from './tool-nav'
 import { ToolSearch, type ToolSearchHandle } from './tool-search'
 import { MobileSectionBar, useSectionNav } from './section-tabs'
-import { LockedTool, useEdition } from './trial-guard'
+import { LockedTool, ToolPreview, useEdition } from './trial-guard'
 import { TOOL_GROUPS, TOOLS, getTool, type ToolId } from '@/lib/tools'
 import { LIABILITY_NOTICE } from '@/lib/legal'
 import { UsageAgreement } from '@/components/usage-agreement'
 
-const COMPONENTS: Record<Exclude<ToolId, 'textbook'>, () => React.ReactNode> = {
-  ohms: OhmsLaw,
-  math: ElectricalMath,
-  resistor: ResistorCode,
-  networks: SeriesParallel,
-  ac: AcCircuits,
-  residential: ResidentialWiring,
-  conduit: ConduitBending,
-  cec: CecReference,
-  nec: NecReference,
-  formulas: FormulaSheet,
-  symbols: SymbolsReference,
-  autocad: AutocadElectrical,
-  questions: StudyQuestions,
-  habits: Habits,
-  safety: ElectricalSafety,
+// Loaded on demand so the browser preview never downloads the paid tools.
+const TextbookGuide = dynamic(() => import('./textbook-guide').then((m) => m.TextbookGuide))
+
+const COMPONENTS: Record<Exclude<ToolId, 'textbook'>, React.ComponentType> = {
+  ohms: dynamic(() => import('./ohms-law').then((m) => m.OhmsLaw)),
+  math: dynamic(() => import('./electrical-math').then((m) => m.ElectricalMath)),
+  resistor: dynamic(() => import('./resistor-code').then((m) => m.ResistorCode)),
+  networks: dynamic(() => import('./series-parallel').then((m) => m.SeriesParallel)),
+  ac: dynamic(() => import('./ac-circuits').then((m) => m.AcCircuits)),
+  residential: dynamic(() => import('./residential-wiring').then((m) => m.ResidentialWiring)),
+  conduit: dynamic(() => import('./conduit-bending').then((m) => m.ConduitBending)),
+  cec: dynamic(() => import('./cec-reference').then((m) => m.CecReference)),
+  nec: dynamic(() => import('./nec-reference').then((m) => m.NecReference)),
+  formulas: dynamic(() => import('./formula-sheet').then((m) => m.FormulaSheet)),
+  symbols: dynamic(() => import('./symbols-reference').then((m) => m.SymbolsReference)),
+  autocad: dynamic(() => import('./autocad-electrical').then((m) => m.AutocadElectrical)),
+  questions: dynamic(() => import('./study-questions').then((m) => m.StudyQuestions)),
+  habits: dynamic(() => import('./habits').then((m) => m.Habits)),
+  safety: dynamic(() => import('./electrical-safety').then((m) => m.ElectricalSafety)),
 }
 
 function subscribeToHash(callback: () => void) {
@@ -63,7 +51,10 @@ export function AppShell() {
   const tool = getTool(hash)
   const searchRef = useRef<ToolSearchHandle>(null)
   const toolRef = useRef<HTMLDivElement>(null)
-  const sectionNav = useSectionNav(tool.id, toolRef)
+  const edition = useEdition()
+  const allSections = useSectionNav(tool.id, toolRef)
+  // Preview tools are clipped, so their section links would point at hidden content.
+  const sectionNav = edition.status === 'full' ? allSections : undefined
 
   const navigate = useCallback((id: ToolId) => {
     window.location.hash = toolHref(id)
@@ -170,7 +161,7 @@ export function AppShell() {
             </div>
           </div>
 
-            <MobileSectionBar nav={sectionNav} />
+            {sectionNav && <MobileSectionBar nav={sectionNav} />}
 
             <div ref={toolRef}>
               <ActiveTool id={tool.id} onOpenTool={navigate} />
@@ -232,7 +223,14 @@ export function AppShell() {
 function ActiveTool({ id, onOpenTool }: { id: ToolId; onOpenTool: (id: ToolId) => void }) {
   const edition = useEdition()
   if (edition.status === 'checking') return null
-  if (edition.isLocked(id)) return <LockedTool id={id} />
+  if (edition.isLocked(id)) {
+    return (
+      <div className="flex flex-col gap-6">
+        <ToolPreview id={id} />
+        <LockedTool id={id} />
+      </div>
+    )
+  }
   if (id === 'textbook') return <TextbookGuide onOpenTool={onOpenTool} />
   const Component = COMPONENTS[id]
   return <Component />

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, Search } from 'lucide-react'
 import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
 import { StudbudMark } from '@/components/brand/studbud-logo'
@@ -26,7 +26,7 @@ import { SymbolsReference } from './symbols-reference'
 import { ToolNav, toolHref } from './tool-nav'
 import { ToolSearch, type ToolSearchHandle } from './tool-search'
 import { MobileSectionBar, useSectionNav } from './section-tabs'
-import { LockedTool, ToolPreview, useEdition } from './trial-guard'
+import { LockedTool, useEdition } from './trial-guard'
 import { TOOL_GROUPS, TOOLS, getTool, type ToolId } from '@/lib/tools'
 import { LIABILITY_NOTICE } from '@/lib/legal'
 import { UsageAgreement } from '@/components/usage-agreement'
@@ -65,7 +65,7 @@ export function AppShell() {
   const toolRef = useRef<HTMLDivElement>(null)
   const edition = useEdition()
   const allSections = useSectionNav(tool.id, toolRef)
-  // Preview tools are clipped, so their section links would point at hidden content.
+  // Locked tools show only an overview, not the full tool sections.
   const sectionNav = edition.status === 'full' ? allSections : undefined
 
   const navigate = useCallback((id: ToolId) => {
@@ -235,20 +235,12 @@ export function AppShell() {
 function ActiveTool({ id, onOpenTool }: { id: ToolId; onOpenTool: (id: ToolId) => void }) {
   const edition = useEdition()
   if (edition.status === 'checking') return null
-  let content: ReactNode
-  if (id === 'textbook') {
-    content = <TextbookGuide onOpenTool={onOpenTool} />
-  } else {
-    const Component = COMPONENTS[id]
-    content = <Component />
-  }
-  if (!edition.isLocked(id)) return content
-  return (
-    <div className="flex flex-col gap-6">
-      <ToolPreview>{content}</ToolPreview>
-      <LockedTool id={id} />
-    </div>
-  )
+  // Never mount full tools for a locked edition. DOM attributes and CSS are
+  // presentation only and cannot protect live calculators or paid reference content.
+  if (edition.isLocked(id)) return <LockedTool id={id} />
+  if (id === 'textbook') return <TextbookGuide onOpenTool={onOpenTool} />
+  const Component = COMPONENTS[id]
+  return <Component />
 }
 
 function PagerLink({ tool, direction }: { tool: (typeof TOOLS)[number]; direction: 'prev' | 'next' }) {

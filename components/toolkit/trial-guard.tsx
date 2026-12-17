@@ -163,7 +163,7 @@ function PreviewBanner() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 text-sm md:px-6">
         <p className="leading-relaxed">
           <strong className="font-semibold">Free browser preview:</strong>{' '}
-          {`a sample of all ${TOTAL_TOOLS} tools.`}
+          {`an overview of all ${TOTAL_TOOLS} tools.`}
         </p>
         <a
           href="#unlock"
@@ -274,20 +274,5 @@ export function LockedTool({ id }: { id: ToolId }) {
       </div>
 
     </section>
-  )
-}
-
-// The top of each tool, shown as a non-interactive sample in the browser preview.
-export function ToolPreview({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative">
-      <div inert aria-hidden="true" className="max-h-96 select-none overflow-hidden">
-        {children}
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background"
-      />
-    </div>
   )
 }

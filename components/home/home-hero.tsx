@@ -37,7 +37,7 @@ export function HomeHero({ links }: { links: StoreLink[] }) {
               <span className="font-semibold text-hero-foreground">{APP_INFO.name}</span>
               {' is available now'}
             </p>
-            <StoreBadges links={links} captionClassName="text-hero-muted" />
+            <StoreBadges links={links} captionClassName="text-hero-muted" eager />
             <a
               href="/app"
               className="w-fit text-sm font-medium text-accent underline underline-offset-4 hover:text-hero-foreground"

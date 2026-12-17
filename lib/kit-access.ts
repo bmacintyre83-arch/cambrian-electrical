@@ -9,3 +9,10 @@ export const KIT_PREVIEW_HEADER = 'x-studbud-kit-preview'
 
 export const plumbingKitLive =
   inDevelopmentKitsVisible || process.env.PLUMBING_KIT_LIVE?.trim().toLowerCase() === 'true'
+
+// Every kit landing page is public. Only Electrical has a live store listing; the
+// other kit pages show both store badges as "Coming soon". The Plumbing toolkit
+// itself at /plumbing stays gated by plumbingKitLive.
+export function kitPagePublic(_slug: string) {
+  return true
+}

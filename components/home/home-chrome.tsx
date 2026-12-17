@@ -1,5 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
+import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
+import { StudbudLogo } from '@/components/brand/studbud-logo'
 import { APP_INFO } from '@/lib/app-info'
 
 const LEGAL_LINKS = [
@@ -12,25 +13,9 @@ export function HomeHeader() {
   return (
     <header className="border-b border-hero-foreground/10 bg-hero pt-[env(safe-area-inset-top)] text-hero-foreground">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 md:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-3 rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          <Image
-            src="/app-icon.png"
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 rounded-xl ring-1 ring-hero-foreground/15"
-            priority
-          />
-          <span className="flex flex-col leading-tight">
-            <span className="whitespace-nowrap font-semibold">{APP_INFO.name}</span>
-            <span className="whitespace-nowrap font-mono text-xs uppercase tracking-wider text-hero-muted md:tracking-widest">
-              {APP_INFO.developer}
-            </span>
-          </span>
-        </Link>
+        <StudbudHomeLink className="rounded-lg outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent">
+          <StudbudLogo markClassName="ring-1 ring-hero-foreground/15" />
+        </StudbudHomeLink>
         <nav aria-label="Main" className="flex items-center gap-1 md:gap-2">
           <Link
             href="/support"

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { ELECTRICAL_KIT, KIT_STATUS_LABEL, UPCOMING_KITS, type Kit, type KitStatus } from '@/lib/kits'
 import { cn } from '@/lib/utils'
+import { kitPagePublic } from '@/lib/kit-access'
 
 const STATUS_ORDER: KitStatus[] = ['available', 'coming-soon', 'planned']
 
@@ -56,12 +57,16 @@ export function KitList({
 
         return (
           <li key={kit.slug} className="border-b border-hero-foreground/10 last:border-b-0">
-            <a
-              href={kit.status === 'available' ? availableHref : `/trades/${kit.slug}`}
-              className="flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              {row}
-            </a>
+            {kit.status === 'available' || kitPagePublic(kit.slug) ? (
+              <a
+                href={kit.status === 'available' ? availableHref : `/trades/${kit.slug}`}
+                className="flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {row}
+              </a>
+            ) : (
+              <div className="flex items-center gap-3 py-2">{row}</div>
+            )}
           </li>
         )
       })}

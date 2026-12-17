@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { ELECTRICAL_KIT, KIT_SUBDOMAINS, ROOT_DOMAIN } from '@/lib/kits'
-import { KIT_PREVIEW_HEADER, inDevelopmentKitsVisible, plumbingKitLive } from '@/lib/kit-access'
+import { KIT_PREVIEW_HEADER, inDevelopmentKitsVisible, kitPagePublic, plumbingKitLive } from '@/lib/kit-access'
 
 function safeEqual(a: string, b: string) {
   const left = new TextEncoder().encode(a)
@@ -86,6 +86,10 @@ export function proxy(request: NextRequest) {
 
   if (isPlumbingPath(pathname) && !plumbingKitLive) return hiddenKitResponse()
   if (isInDevelopmentKitPath(pathname) && !inDevelopmentKitsVisible) return hiddenKitResponse()
+  if (pathname.startsWith('/trades/')) {
+    const slug = pathname.slice('/trades/'.length).split('/')[0]
+    if (!kitPagePublic(slug)) return hiddenKitResponse()
+  }
 
   if (kit && pathname === '/') {
     return NextResponse.rewrite(new URL(kitHome(kit), request.url), { request: { headers: requestHeaders } })

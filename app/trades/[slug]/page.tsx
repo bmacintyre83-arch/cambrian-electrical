@@ -7,6 +7,7 @@ import { KitPageInside } from '@/components/kit-page/kit-page-inside'
 import { KitPageOthers } from '@/components/kit-page/kit-page-others'
 import { KIT_PAGES, getKitPage, kitPreviewHref } from '@/lib/kit-pages'
 import { getStoreLinks } from '@/lib/store-links'
+import { kitPagePublic } from '@/lib/kit-access'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -15,8 +16,9 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const kit = getKitPage((await params).slug)
-  if (!kit) return {}
+  const { slug } = await params
+  const kit = getKitPage(slug)
+  if (!kit || !kitPagePublic(slug)) return { robots: { index: false, follow: false } }
   const title = `${kit.name} · ${kit.status === 'coming-soon' ? 'Coming soon' : 'In development'} from STUDBUD Apps`
   const description = `${kit.summary} An offline toolkit for ${kit.audience}.`
   return {
@@ -32,7 +34,7 @@ export default async function KitLandingPage({ params }: Props) {
   const { slug } = await params
   if (slug === 'electrical') redirect('/electrical')
   const kit = getKitPage(slug)
-  if (!kit) notFound()
+  if (!kit || !kitPagePublic(slug)) notFound()
 
   // No kit other than Electrical is in a store yet, so both badges read "Coming soon".
   const links = getStoreLinks().map((link) => ({ ...link, href: undefined }))

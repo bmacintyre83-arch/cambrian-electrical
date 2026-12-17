@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { KIT_STATUS_LABEL, UPCOMING_KITS } from '@/lib/kits'
 import { cn } from '@/lib/utils'
+import { kitPagePublic } from '@/lib/kit-access'
 
 const DEFAULT_INTRO =
   'Electrical Kit is the first in a series of offline toolkits for the trades. These are being designed now and will be released in the future, with the same one-price, no-ads approach.'
@@ -35,9 +36,13 @@ export function HomeMoreKits({ id, intro = DEFAULT_INTRO }: { id?: string; intro
               </div>
               <div className="flex flex-col gap-1.5">
                 <h3 className="text-lg font-semibold">
-                  <a href={`/trades/${kit.slug}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
-                    {kit.name}
-                  </a>
+                  {kitPagePublic(kit.slug) ? (
+                    <a href={`/trades/${kit.slug}`} className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none">
+                      {kit.name}
+                    </a>
+                  ) : (
+                    kit.name
+                  )}
                 </h3>
                 <p className="text-pretty text-sm leading-relaxed text-muted-foreground">{kit.body}</p>
               </div>

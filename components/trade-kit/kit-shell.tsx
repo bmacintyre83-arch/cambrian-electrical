@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUp, Search } from 'lucide-react'
 import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
 import { StudbudMark } from '@/components/brand/studbud-logo'
 import { PlumbingSettings } from '@/components/plumbing/plumbing-settings'
-import { ROOT_DOMAIN } from '@/lib/kits'
+import { ELECTRICAL_KIT, ROOT_DOMAIN, kitUrl } from '@/lib/kits'
 import { TRADE_GROUPS, getTradeKit, getTradeTool, toolHref, type TradeTool } from '@/lib/trade-kits'
 import { KitNav, KitTabBar } from './kit-nav'
 import { KitSearch, type KitSearchHandle } from './kit-search'
@@ -22,9 +22,19 @@ function readHash() {
   return window.location.hash.replace(/^#\/?/, '')
 }
 
+const noopSubscribe = () => () => {}
+
+// On the live domain the Electrical Kit page lives on its own subdomain; previews use the path.
+function electricalKitHref() {
+  const host = window.location.hostname.toLowerCase()
+  const onLiveDomain = host === ROOT_DOMAIN || host.endsWith(`.${ROOT_DOMAIN}`)
+  return onLiveDomain ? kitUrl(ELECTRICAL_KIT.slug) : `/${ELECTRICAL_KIT.slug}`
+}
+
 export function TradeKitShell({ slug }: { slug: string }) {
   const kit = getTradeKit(slug)
   const hash = useSyncExternalStore(subscribeToHash, readHash, () => '')
+  const electricalHref = useSyncExternalStore(noopSubscribe, electricalKitHref, () => `/${ELECTRICAL_KIT.slug}`)
   const searchRef = useRef<KitSearchHandle>(null)
 
   const navigate = useCallback((id: string) => {
@@ -114,7 +124,7 @@ export function TradeKitShell({ slug }: { slug: string }) {
             In development
           </span>
           {`${kit.name} is being built now. `}
-          <a href={`https://${ROOT_DOMAIN}`} className="font-medium text-primary underline underline-offset-4">
+          <a href={electricalHref} className="font-medium text-primary underline underline-offset-4">
             Electrical Kit is available today
           </a>
         </p>

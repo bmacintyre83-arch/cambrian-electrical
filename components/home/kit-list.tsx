@@ -27,13 +27,16 @@ function StatusPill({ status }: { status: KitStatus }) {
 export function KitList({
   className,
   availableHref = '#electrical',
+  currentSlug,
 }: {
   className?: string
   availableHref?: string
+  currentSlug?: string
 }) {
   return (
     <ul aria-label="All kits and their status" className={cn('flex flex-col', className)}>
       {KITS.map((kit) => {
+        const isCurrent = kit.slug === currentSlug
         const row = (
           <>
             <Image
@@ -60,7 +63,11 @@ export function KitList({
             {kit.status === 'available' || kitPagePublic(kit.slug) ? (
               <a
                 href={kit.status === 'available' ? availableHref : `/trades/${kit.slug}`}
-                className="flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent"
+                aria-current={isCurrent ? 'page' : undefined}
+                className={cn(
+                  'flex items-center gap-3 rounded-md py-2 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-accent',
+                  isCurrent && 'bg-hero-foreground/10 px-2',
+                )}
               >
                 {row}
               </a>

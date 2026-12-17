@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import { ELECTRICAL_KIT_HREF } from '@/components/brand/brand-featured-kit'
+import { KitList } from '@/components/home/kit-list'
 import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
 import { StudbudLogo } from '@/components/brand/studbud-logo'
 import { APP_INFO } from '@/lib/app-info'
@@ -36,9 +38,21 @@ export function HomeHeader() {
   )
 }
 
-export function HomeFooter() {
+export function HomeFooter({ currentKit }: { currentKit?: string }) {
   return (
     <footer className="border-t border-border pb-[env(safe-area-inset-bottom)]">
+      <nav aria-labelledby="footer-all-kits" className="bg-hero text-hero-foreground">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 md:px-8">
+          <h2 id="footer-all-kits" className="font-mono text-xs uppercase tracking-[0.2em] text-hero-muted">
+            All kits
+          </h2>
+          <KitList
+            availableHref={ELECTRICAL_KIT_HREF}
+            currentSlug={currentKit}
+            className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3"
+          />
+        </div>
+      </nav>
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between md:px-8">
         <p>{`© ${new Date().getFullYear()} ${APP_INFO.developer}. All rights reserved.`}</p>
         <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-2">

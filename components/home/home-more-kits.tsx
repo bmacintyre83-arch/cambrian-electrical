@@ -2,20 +2,19 @@ import Image from 'next/image'
 import { KIT_STATUS_LABEL, UPCOMING_KITS } from '@/lib/kits'
 import { cn } from '@/lib/utils'
 
+const DEFAULT_INTRO =
+  'Electrical Kit is the first in a series of offline toolkits for the trades. These are being designed now and will be released in the future, with the same one-price, no-ads approach.'
 
-export function HomeMoreKits() {
+export function HomeMoreKits({ id, intro = DEFAULT_INTRO }: { id?: string; intro?: string }) {
   return (
-    <section aria-labelledby="more-kits" className="border-t border-border bg-card/40">
+    <section id={id} aria-labelledby="more-kits" className="scroll-mt-4 border-t border-border bg-card/40">
       <div className="mx-auto flex max-w-6xl flex-col gap-10 px-5 py-16 md:px-8 md:py-24">
         <div className="flex max-w-2xl flex-col gap-3">
           <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">In the works</p>
           <h2 id="more-kits" className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">
             More trade kits are coming
           </h2>
-          <p className="text-pretty leading-relaxed text-muted-foreground">
-            Electrical Kit is the first in a series of offline toolkits for the trades. These are being designed now
-            and will be released in the future, with the same one-price, no-ads approach.
-          </p>
+          <p className="text-pretty leading-relaxed text-muted-foreground">{intro}</p>
         </div>
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

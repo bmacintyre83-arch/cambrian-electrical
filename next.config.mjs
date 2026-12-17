@@ -6,6 +6,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [{ source: '/studbuddapps', destination: '/', permanent: true }]
+  },
   async rewrites() {
     return [{ source: '/.well-known/assetlinks.json', destination: '/api/assetlinks' }]
   },

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUp, Search } from 'lucide-react'
+import { StudbudHomeLink } from '@/components/brand/studbud-home-link'
+import { StudbudMark } from '@/components/brand/studbud-logo'
 import { PlumbingSettings } from '@/components/plumbing/plumbing-settings'
 import { ROOT_DOMAIN } from '@/lib/kits'
 import { TRADE_GROUPS, getTradeKit, getTradeTool, toolHref, type TradeTool } from '@/lib/trade-kits'
@@ -59,6 +61,10 @@ export function TradeKitShell({ slug }: { slug: string }) {
     <div className={`${kit.themeClass} min-h-dvh bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] text-foreground md:pb-0`}>
       <header className="brand-bar border-b border-primary-foreground/10 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[4.5rem] md:gap-6 md:px-6">
+          <StudbudHomeLink className="group/brand flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary md:gap-6">
+            <StudbudMark title="STUDBUD Apps" className="size-8 rounded-lg ring-1 ring-primary-foreground/20 transition-opacity group-hover/brand:opacity-85 md:size-9" />
+            <span aria-hidden="true" className="h-8 w-px bg-primary-foreground/20" />
+          </StudbudHomeLink>
           <a
             href={toolHref(kit.tools[0].id)}
             className="group flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
